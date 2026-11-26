@@ -10,6 +10,7 @@ from pathlib import Path
 from .config import Settings
 from .datasets import SPECS, DatasetError, fetch_dataset
 from .evaluation.runner import run_experiment
+from .llm import LLMError
 from .retrieval.rerank import RERANKER_MODELS
 from .storage import Store
 
@@ -24,7 +25,9 @@ def _build_parser() -> argparse.ArgumentParser:
     run_parser = subparsers.add_parser("run", help="run one experiment on the corpus")
     run_parser.add_argument("--retriever", default="bm25", choices=["bm25", "dense", "hybrid"])
     run_parser.add_argument("--k", type=int, default=5)
-    run_parser.add_argument("--generator", default="extractive", choices=["extractive", "ollama"])
+    run_parser.add_argument(
+        "--generator", default="extractive", choices=["extractive", "ollama", "llm"]
+    )
     run_parser.add_argument("--model", default="qwen2.5:3b-instruct")
     run_parser.add_argument("--name")
     run_parser.add_argument(
@@ -42,6 +45,15 @@ def _build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--dense-model",
         help="sentence-transformers model for dense retrieval",
+    )
+    run_parser.add_argument(
+        "--judge",
+        help="chat model used as an LLM judge, for example openai/gpt-4o-mini",
+    )
+    run_parser.add_argument(
+        "--limit",
+        type=int,
+        help="evaluate only the first N questions (deterministic subset)",
     )
     run_parser.add_argument(
         "--data-dir",
@@ -113,18 +125,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     store = Store(settings.data_dir, settings.artifacts_dir)
-    record = run_experiment(
-        store=store,
-        artifacts_dir=settings.artifacts_dir,
-        retriever=args.retriever,
-        k=args.k,
-        generator=args.generator,
-        model=args.model,
-        name=args.name,
-        reranker=args.reranker,
-        candidates=args.candidates,
-        dense_model=args.dense_model,
-    )
+    try:
+        record = run_experiment(
+            store=store,
+            artifacts_dir=settings.artifacts_dir,
+            retriever=args.retriever,
+            k=args.k,
+            generator=args.generator,
+            model=args.model,
+            name=args.name,
+            reranker=args.reranker,
+            candidates=args.candidates,
+            dense_model=args.dense_model,
+            judge=args.judge,
+            limit=args.limit,
+        )
+    except LLMError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
     details = " ".join(f"{key}={value}" for key, value in record.metrics.items())
     print(f"{record.id}: {details}")
     return 0

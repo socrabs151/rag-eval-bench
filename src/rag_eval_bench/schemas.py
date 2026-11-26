@@ -35,6 +35,8 @@ class ExperimentConfig(Schema):
     chunk_overlap: int = 50
     candidates: int = 0
     dense_model: str | None = None
+    judge_model: str | None = None
+    limit: int | None = None
 
 
 class ExampleRecord(Schema):
@@ -45,6 +47,7 @@ class ExampleRecord(Schema):
     retrieved_ids: list[str] = Field(default_factory=list)
     f1: float
     faithfulness: float | None = None
+    relevance: float | None = None
     latency_ms: int
 
 

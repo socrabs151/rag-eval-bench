@@ -7,9 +7,12 @@ from pathlib import Path
 from statistics import mean
 
 from ..chunking import Chunk, chunk_documents
+from ..evaluation.judge import MAX_SCORE, LLMJudge
 from ..generation.base import Generator
+from ..generation.llm import LLMGenerator
 from ..generation.mock import ExtractiveGenerator
 from ..generation.ollama import OllamaGenerator
+from ..llm import ChatModel, PolzaClient
 from ..retrieval.base import Retriever
 from ..retrieval.bm25 import BM25Retriever
 from ..retrieval.dense import DenseRetriever
@@ -33,12 +36,24 @@ def build_retriever(
     raise ValueError(f"unknown retriever: {name}")
 
 
-def build_generator(name: str, model: str) -> Generator:
+def build_generator(name: str, model: str, client: ChatModel | None = None) -> Generator:
     if name == "extractive":
         return ExtractiveGenerator()
     if name == "ollama":
         return OllamaGenerator(model)
+    if name == "llm":
+        if client is None:
+            raise ValueError("the llm generator needs an API client")
+        return LLMGenerator(model, client)
     raise ValueError(f"unknown generator: {name}")
+
+
+def build_judge(name: str | None, client: ChatModel | None = None) -> LLMJudge | None:
+    if name is None or name == "none":
+        return None
+    if client is None:
+        raise ValueError("the judge needs an API client")
+    return LLMJudge(name, client)
 
 
 def build_reranker(name: str | None) -> Reranker | None:
@@ -65,6 +80,9 @@ def run_experiment(
     reranker: str | None = None,
     candidates: int = 20,
     dense_model: str | None = None,
+    judge: str | None = None,
+    limit: int | None = None,
+    client: ChatModel | None = None,
 ) -> RunRecord:
     if not store.corpus:
         raise RuntimeError("no corpus documents found")
@@ -72,6 +90,13 @@ def run_experiment(
         raise RuntimeError("no questions found")
     if k <= 0:
         raise ValueError("k must be positive")
+    if limit is not None and limit <= 0:
+        raise ValueError("limit must be positive")
+
+    questions = store.questions[:limit] if limit is not None else store.questions
+    uses_llm = generator == "llm" or judge not in (None, "none")
+    if uses_llm and client is None:
+        client = PolzaClient.from_env()
 
     reranker_impl = build_reranker(reranker)
     if reranker_impl is not None and candidates < k:
@@ -81,23 +106,27 @@ def run_experiment(
     started = datetime.now(UTC)
     chunks = chunk_documents(store.corpus, size=chunk_size, overlap=chunk_overlap)
     retriever_impl = build_retriever(retriever, chunks, dense_model=dense_model)
-    generator_impl = build_generator(generator, model)
+    generator_impl = build_generator(generator, model, client)
+    judge_impl = build_judge(judge, client)
     indexed_at = datetime.now(UTC)
 
     examples: list[ExampleRecord] = []
-    has_answers = any(q.expected_answer.strip() for q in store.questions)
+    has_answers = any(q.expected_answer.strip() for q in questions)
     f1_values: list[float] = []
     recall_values: list[float] = []
     rr_values: list[float] = []
     latencies: list[int] = []
     retrieval_times: list[int] = []
     rerank_times: list[int] = []
+    faithfulness_values: list[float] = []
+    relevance_values: list[float] = []
+    costs: list[float] = []
     series_f1: list[SeriesPoint] = []
     series_recall: list[SeriesPoint] = []
     series_mrr: list[SeriesPoint] = []
     series_latency: list[SeriesPoint] = []
 
-    for step, question in enumerate(store.questions):
+    for step, question in enumerate(questions):
         tick = time.perf_counter()
         hits = retriever_impl.search(question.question, retrieve_k)
         retrieval_ms = int((time.perf_counter() - tick) * 1000)
@@ -111,6 +140,17 @@ def run_experiment(
         retrieved_ids = list(dict.fromkeys(hit.chunk.doc_id for hit in hits))
         generation = generator_impl.generate(question.question, hits)
         latency = int((time.perf_counter() - tick) * 1000)
+        costs.append(generation.cost_rub)
+
+        faithfulness: float | None = None
+        relevance: float | None = None
+        if judge_impl is not None:
+            judgment = judge_impl.judge(question.question, generation.text, hits)
+            costs.append(judgment.cost_rub)
+            faithfulness = judgment.faithfulness / MAX_SCORE
+            relevance = judgment.relevance / MAX_SCORE
+            faithfulness_values.append(faithfulness)
+            relevance_values.append(relevance)
 
         scored = bool(question.expected_answer.strip())
         f1 = token_f1(generation.text, question.expected_answer) if scored else 0.0
@@ -132,7 +172,8 @@ def run_experiment(
                 answer=generation.text,
                 retrieved_ids=retrieved_ids,
                 f1=round(f1, 3),
-                faithfulness=None,
+                faithfulness=round(faithfulness, 3) if faithfulness is not None else None,
+                relevance=round(relevance, 3) if relevance is not None else None,
                 latency_ms=latency,
             )
         )
@@ -144,12 +185,18 @@ def run_experiment(
 
     finished = datetime.now(UTC)
     run_id = _unique_run_id(Path(artifacts_dir), retriever, started)
+    total_cost = sum(costs)
     record = RunRecord(
         id=run_id,
         name=name or f"{retriever}-k{k}-{generator}",
         status="succeeded",
-        dataset=store.questions[0].dataset,
-        tags=[retriever, generator, *([reranker] if reranker_impl is not None else [])],
+        dataset=questions[0].dataset,
+        tags=[
+            retriever,
+            generator,
+            *([reranker] if reranker_impl is not None else []),
+            *([f"judge:{judge}"] if judge_impl is not None else []),
+        ],
         started_at=started,
         finished_at=finished,
         duration_ms=int((finished - started).total_seconds() * 1000),
@@ -157,21 +204,30 @@ def run_experiment(
             retriever=retriever,
             k=k,
             reranker=reranker if reranker_impl is not None else None,
-            generator=generator if generator == "extractive" else model,
+            generator=generator if generator != "llm" else model,
             prompt="v1",
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
             candidates=candidates if reranker_impl is not None else 0,
             dense_model=dense_model,
+            judge_model=judge if judge_impl is not None else None,
+            limit=limit,
         ),
         metrics={
             "recall_at_5": round(mean(recall_values), 3),
             "mrr_at_10": round(mean(rr_values), 3),
             **({"f1": round(mean(f1_values), 3)} if has_answers else {}),
-            "faithfulness": 0.0,
+            **(
+                {"faithfulness": round(mean(faithfulness_values), 3)} if faithfulness_values else {}
+            ),
+            **({"judge_relevance": round(mean(relevance_values), 3)} if relevance_values else {}),
             "retrieval_ms": round(mean(retrieval_times)),
             **({"rerank_ms": round(mean(rerank_times))} if reranker_impl is not None else {}),
             "latency_ms": round(mean(latencies)),
+            **({"cost_rub": round(total_cost, 4)} if uses_llm else {}),
+            **(
+                {"cost_per_1k_rub": round(total_cost / len(examples) * 1000, 2)} if uses_llm else {}
+            ),
         },
         series={
             **({"f1": series_f1} if has_answers else {}),
