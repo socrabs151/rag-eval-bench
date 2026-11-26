@@ -12,6 +12,7 @@ class Generation:
     text: str
     latency_ms: int
     tokens: int
+    cost_rub: float = 0.0
 
 
 class Generator(Protocol):
