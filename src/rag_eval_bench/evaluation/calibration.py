@@ -36,11 +36,32 @@ def to_score(value: float | None) -> int | None:
     return None if value is None else round(value * 2)
 
 
-def build_rows(run: RunRecord, store: Store, sample: int, seed: int) -> list[LabelRow]:
-    """Pick a deterministic sample of examples and attach their top contexts."""
+def build_rows(
+    run: RunRecord, store: Store, sample: int, seed: int, *, stratify: bool = False
+) -> list[LabelRow]:
+    """Pick a deterministic sample of examples and attach their top contexts.
+
+    With `stratify` every example the judge scored below the maximum is kept
+    and the rest of the budget is filled at random, so the sample carries enough
+    disagreement to measure kappa.
+    """
 
     by_id = {doc.id: doc for doc in store.corpus}
-    chosen = random.Random(seed).sample(run.examples, min(sample, len(run.examples)))
+    rng = random.Random(seed)
+    if stratify:
+        hard = [
+            example
+            for example in run.examples
+            if (to_score(example.faithfulness) or 2) < 2 or (to_score(example.relevance) or 2) < 2
+        ]
+        hard_ids = {example.id for example in hard}
+        rest = [example for example in run.examples if example.id not in hard_ids]
+        if len(hard) >= sample:
+            chosen = rng.sample(hard, sample)
+        else:
+            chosen = hard + rng.sample(rest, min(sample - len(hard), len(rest)))
+    else:
+        chosen = rng.sample(run.examples, min(sample, len(run.examples)))
     chosen.sort(key=lambda example: example.id)
     rows = []
     for example in chosen:

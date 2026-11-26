@@ -48,6 +48,7 @@ class ExampleRecord(Schema):
     f1: float
     faithfulness: float | None = None
     relevance: float | None = None
+    judge_reason: str | None = None
     latency_ms: int
 
 

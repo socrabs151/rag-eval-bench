@@ -23,6 +23,20 @@ class Generator(Protocol):
         ...
 
 
+def build_claim_prompt(question: str, contexts: Sequence[RetrievedChunk]) -> str:
+    blocks = [
+        f"[{index}] {hit.chunk.title}: {hit.chunk.text}"
+        for index, hit in enumerate(contexts, start=1)
+    ]
+    context_text = "\n".join(blocks) if blocks else "No context retrieved."
+    return (
+        "The input is a scientific claim. Using only the context below, decide whether the "
+        "claim is supported, refuted, or there is not enough information. Then explain the "
+        "verdict in one or two sentences and cite sources as [n].\n\n"
+        f"Context:\n{context_text}\n\nClaim: {question}\nVerdict:"
+    )
+
+
 def build_prompt(question: str, contexts: Sequence[RetrievedChunk]) -> str:
     blocks = [
         f"[{index}] {hit.chunk.title}: {hit.chunk.text}"

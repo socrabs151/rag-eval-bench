@@ -12,6 +12,22 @@ DEFAULT_MAX_TOKENS = 200
 DEFAULT_MAX_CONTEXT_CHARS = 6000
 MAX_SCORE = 2
 
+CLAIM_RUBRIC = """You evaluate verdicts produced by a retrieval-augmented system.
+
+The input is a scientific claim. The answer should decide whether the claim is
+supported, refuted, or there is not enough information, and explain why.
+
+Faithfulness: whether the explanation is supported by the context passages.
+2 = every statement is supported, 1 = partly supported or one detail is
+unsupported, 0 = unsupported or contradicts the context.
+Relevance: whether the answer gives a clear verdict for the claim.
+2 = clear verdict with reasoning, 1 = vague or only partially addresses the
+claim, 0 = no verdict.
+
+Return a single JSON object:
+{"faithfulness": 0|1|2, "relevance": 0|1|2, "reason": "at most 200 characters"}
+Do not add any text outside the JSON object."""
+
 RUBRIC = """You evaluate answers produced by a retrieval-augmented system.
 
 Faithfulness: whether every factual statement in the answer is supported by the
@@ -47,7 +63,12 @@ class LLMJudge:
         *,
         max_tokens: int = DEFAULT_MAX_TOKENS,
         max_context_chars: int = DEFAULT_MAX_CONTEXT_CHARS,
+        task: str = "qa",
     ) -> None:
+        if task not in ("qa", "claim"):
+            raise ValueError(f"unknown task: {task}")
+        self.task = task
+        self._rubric = CLAIM_RUBRIC if task == "claim" else RUBRIC
         self.model = model
         self._client = client
         self._max_tokens = max_tokens
@@ -56,7 +77,7 @@ class LLMJudge:
     def judge(self, question: str, answer: str, contexts: Sequence[RetrievedChunk]) -> Judgment:
         completion = self._client.complete(
             [
-                {"role": "system", "content": RUBRIC},
+                {"role": "system", "content": self._rubric},
                 {
                     "role": "user",
                     "content": _build_case(question, answer, contexts, self._max_context_chars),

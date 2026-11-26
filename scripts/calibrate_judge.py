@@ -37,6 +37,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("data/labels/scifact-120.csv"))
     parser.add_argument("--n", type=int, default=120)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--stratify",
+        action="store_true",
+        help="keep all examples the judge scored below the maximum",
+    )
     parser.add_argument("--evaluate", action="store_true", help="read the CSV and report agreement")
     parser.add_argument("--report", type=Path, default=Path("reports/judge-calibration.md"))
     args = parser.parse_args(argv)
@@ -53,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run = RunRecord.model_validate_json(args.run.read_text(encoding="utf-8"))
     store = Store(args.data_dir)
-    rows = build_rows(run, store, args.n, args.seed)
+    rows = build_rows(run, store, args.n, args.seed, stratify=args.stratify)
     write_csv(args.out, rows)
     print(f"written {args.out} with {len(rows)} examples")
     return 0

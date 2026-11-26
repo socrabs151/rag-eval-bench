@@ -232,7 +232,7 @@ def convert_scifact(
             expected_answer="",
             dataset="scifact",
             gold_doc_ids=sorted(qrels[query_id], key=_sort_key),
-            tags=["beir", "scifact", "retrieval"],
+            tags=["beir", "scifact", "retrieval", "claim"],
         )
         for query_id, text in queries.items()
         if qrels.get(query_id)

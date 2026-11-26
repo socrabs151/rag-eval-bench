@@ -99,3 +99,18 @@ def test_generation_protocol_is_sequence_friendly() -> None:
     generation = LLMGenerator("m", client).generate("q", hits)
 
     assert generation.text == "ok"
+
+
+def test_claim_task_uses_the_verdict_prompt() -> None:
+    client = RecordingClient("Verdict: supported [1].")
+
+    LLMGenerator("m", client, task="claim").generate("Vitamin B12 lowers homocysteine.", _hits(2))
+
+    prompt = client.calls[0]["messages"][0]["content"]
+    assert "scientific claim" in prompt
+    assert "supported, refuted" in prompt
+
+
+def test_unknown_task_is_rejected() -> None:
+    with pytest.raises(ValueError, match="task"):
+        LLMGenerator("m", RecordingClient("x"), task="chat")

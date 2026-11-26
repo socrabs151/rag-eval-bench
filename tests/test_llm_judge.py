@@ -115,3 +115,13 @@ def test_judge_truncates_long_context() -> None:
     body = client.calls[0]["messages"][1]["content"]
     assert "Passage 0." in body
     assert "Passage 2." not in body
+
+
+def test_claim_task_uses_the_verdict_rubric() -> None:
+    client = RecordingClient('{"faithfulness": 2, "relevance": 2, "reason": "ok"}')
+
+    LLMJudge("m", client, task="claim").judge("Claim.", "Verdict: supported.", _hits(1))
+
+    system = client.calls[0]["messages"][0]["content"]
+    assert "scientific claim" in system
+    assert "verdict" in system.lower()

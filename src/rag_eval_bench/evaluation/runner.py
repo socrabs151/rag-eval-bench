@@ -36,7 +36,9 @@ def build_retriever(
     raise ValueError(f"unknown retriever: {name}")
 
 
-def build_generator(name: str, model: str, client: ChatModel | None = None) -> Generator:
+def build_generator(
+    name: str, model: str, client: ChatModel | None = None, *, task: str = "qa"
+) -> Generator:
     if name == "extractive":
         return ExtractiveGenerator()
     if name == "ollama":
@@ -44,16 +46,18 @@ def build_generator(name: str, model: str, client: ChatModel | None = None) -> G
     if name == "llm":
         if client is None:
             raise ValueError("the llm generator needs an API client")
-        return LLMGenerator(model, client)
+        return LLMGenerator(model, client, task=task)
     raise ValueError(f"unknown generator: {name}")
 
 
-def build_judge(name: str | None, client: ChatModel | None = None) -> LLMJudge | None:
+def build_judge(
+    name: str | None, client: ChatModel | None = None, *, task: str = "qa"
+) -> LLMJudge | None:
     if name is None or name == "none":
         return None
     if client is None:
         raise ValueError("the judge needs an API client")
-    return LLMJudge(name, client)
+    return LLMJudge(name, client, task=task)
 
 
 def build_reranker(name: str | None) -> Reranker | None:
@@ -94,6 +98,7 @@ def run_experiment(
         raise ValueError("limit must be positive")
 
     questions = store.questions[:limit] if limit is not None else store.questions
+    task = "claim" if "claim" in questions[0].tags else "qa"
     uses_llm = generator == "llm" or judge not in (None, "none")
     if uses_llm and client is None:
         client = PolzaClient.from_env()
@@ -106,8 +111,8 @@ def run_experiment(
     started = datetime.now(UTC)
     chunks = chunk_documents(store.corpus, size=chunk_size, overlap=chunk_overlap)
     retriever_impl = build_retriever(retriever, chunks, dense_model=dense_model)
-    generator_impl = build_generator(generator, model, client)
-    judge_impl = build_judge(judge, client)
+    generator_impl = build_generator(generator, model, client, task=task)
+    judge_impl = build_judge(judge, client, task=task)
     indexed_at = datetime.now(UTC)
 
     examples: list[ExampleRecord] = []
@@ -174,6 +179,7 @@ def run_experiment(
                 f1=round(f1, 3),
                 faithfulness=round(faithfulness, 3) if faithfulness is not None else None,
                 relevance=round(relevance, 3) if relevance is not None else None,
+                judge_reason=judgment.reason if judge_impl is not None else None,
                 latency_ms=latency,
             )
         )
