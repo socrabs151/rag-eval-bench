@@ -42,12 +42,25 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="keep all examples the judge scored below the maximum",
     )
+    parser.add_argument(
+        "--blind",
+        action="store_true",
+        help="omit the judge columns so the labeler cannot anchor on them",
+    )
     parser.add_argument("--evaluate", action="store_true", help="read the CSV and report agreement")
     parser.add_argument("--report", type=Path, default=Path("reports/judge-calibration.md"))
     args = parser.parse_args(argv)
 
+    run = RunRecord.model_validate_json(args.run.read_text(encoding="utf-8"))
     if args.evaluate:
-        report = evaluate_labels(read_labels(args.out))
+        scores = {
+            example.id: (
+                None if example.faithfulness is None else round(example.faithfulness * 2),
+                None if example.relevance is None else round(example.relevance * 2),
+            )
+            for example in run.examples
+        }
+        report = evaluate_labels(read_labels(args.out), scores)
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(render_markdown(report, args.run.stem), encoding="utf-8")
         args.report.with_suffix(".json").write_text(
@@ -56,10 +69,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
 
-    run = RunRecord.model_validate_json(args.run.read_text(encoding="utf-8"))
     store = Store(args.data_dir)
     rows = build_rows(run, store, args.n, args.seed, stratify=args.stratify)
-    write_csv(args.out, rows)
+    write_csv(args.out, rows, blind=args.blind)
     print(f"written {args.out} with {len(rows)} examples")
     return 0
 

@@ -8,6 +8,7 @@ import pytest
 from rag_eval_bench.evaluation.agreement import agreement, cohens_kappa
 from rag_eval_bench.evaluation.calibration import (
     FIELDS,
+    LabelRow,
     build_rows,
     evaluate_labels,
     read_labels,
@@ -100,3 +101,32 @@ def test_evaluation_rejects_out_of_range_labels() -> None:
 
     with pytest.raises(ValueError):
         evaluate_labels(rows)
+
+
+def test_blind_csv_omits_judge_columns(tmp_path: Path) -> None:
+    rows = [
+        LabelRow(
+            id="1",
+            question="q",
+            answer="a",
+            context="c",
+            judge_faithfulness=2,
+            judge_relevance=1,
+        )
+    ]
+    path = tmp_path / "blind.csv"
+
+    write_csv(path, rows, blind=True)
+
+    header = path.read_text(encoding="utf-8-sig").splitlines()[0]
+    assert "judge_" not in header
+    assert "human_faithfulness" in header
+
+
+def test_evaluation_falls_back_to_run_scores(tmp_path: Path) -> None:
+    rows = [{"id": "1", "human_faithfulness": "2", "human_relevance": "1"}]
+
+    report = evaluate_labels(rows, {"1": (2, 1)})
+
+    assert report["faithfulness"]["kappa"] == pytest.approx(1.0)
+    assert report["relevance"]["accuracy"] == pytest.approx(1.0)

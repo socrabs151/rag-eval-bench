@@ -79,27 +79,31 @@ def build_rows(
     return rows
 
 
-def write_csv(path: Path, rows: list[LabelRow]) -> None:
-    """Write a CSV that Excel opens correctly: UTF-8 with BOM, human columns empty."""
+def write_csv(path: Path, rows: list[LabelRow], *, blind: bool = False) -> None:
+    """Write a CSV that Excel opens correctly: UTF-8 with BOM, human columns empty.
 
+    `blind` drops the judge columns, so the person labelling cannot anchor on
+    the machine score.
+    """
+
+    fields = [field for field in FIELDS if not (blind and field.startswith("judge_"))]
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for row in rows:
-            writer.writerow(
-                {
-                    "id": row.id,
-                    "question": row.question,
-                    "answer": row.answer,
-                    "context": row.context,
-                    "judge_faithfulness": _blank(row.judge_faithfulness),
-                    "judge_relevance": _blank(row.judge_relevance),
-                    "human_faithfulness": "",
-                    "human_relevance": "",
-                    "notes": "",
-                }
-            )
+            record = {
+                "id": row.id,
+                "question": row.question,
+                "answer": row.answer,
+                "context": row.context,
+                "judge_faithfulness": _blank(row.judge_faithfulness),
+                "judge_relevance": _blank(row.judge_relevance),
+                "human_faithfulness": "",
+                "human_relevance": "",
+                "notes": "",
+            }
+            writer.writerow({key: value for key, value in record.items() if key in fields})
 
 
 def read_labels(path: Path) -> list[dict[str, str]]:
@@ -107,7 +111,10 @@ def read_labels(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def evaluate_labels(rows: list[dict[str, str]]) -> dict[str, object]:
+def evaluate_labels(
+    rows: list[dict[str, str]],
+    judge_scores: dict[str, tuple[int | None, int | None]] | None = None,
+) -> dict[str, object]:
     """Cohen's kappa between the human labels and the judge, per rubric."""
 
     labelled = sum(1 for row in rows if (row.get("human_faithfulness") or "").strip())
@@ -117,7 +124,12 @@ def evaluate_labels(rows: list[dict[str, str]]) -> dict[str, object]:
         judges: list[int] = []
         for row in rows:
             human = _int(row.get(f"human_{rubric}", ""), f"human_{rubric}", 0)
-            judge = _int(row.get(f"judge_{rubric}", ""), f"judge_{rubric}", 0)
+            fallback = None
+            if judge_scores is not None:
+                fallback = judge_scores.get(row["id"], (None, None))[
+                    0 if rubric == "faithfulness" else 1
+                ]
+            judge = _int(row.get(f"judge_{rubric}", ""), f"judge_{rubric}", 0, fallback)
             if human is None or judge is None:
                 continue
             humans.append(human)
@@ -159,10 +171,10 @@ def _blank(value: int | None) -> str:
     return "" if value is None else str(value)
 
 
-def _int(value: str | None, field: str, index: int) -> int | None:
+def _int(value: str | None, field: str, index: int, fallback: int | None = None) -> int | None:
     text = (value or "").strip()
     if not text:
-        return None
+        return fallback
     try:
         number = int(text)
     except ValueError as error:
