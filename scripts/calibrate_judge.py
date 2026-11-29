@@ -25,6 +25,7 @@ from rag_eval_bench.evaluation.calibration import (  # noqa: E402
     read_labels,
     render_markdown,
     write_csv,
+    write_xlsx,
 )
 from rag_eval_bench.schemas import RunRecord  # noqa: E402
 from rag_eval_bench.storage import Store  # noqa: E402
@@ -46,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
         "--blind",
         action="store_true",
         help="omit the judge columns so the labeler cannot anchor on them",
+    )
+    parser.add_argument(
+        "--format",
+        default="csv",
+        choices=["csv", "xlsx"],
+        help="export format: csv (committed) or xlsx (Excel with dropdowns)",
     )
     parser.add_argument("--evaluate", action="store_true", help="read the CSV and report agreement")
     parser.add_argument("--report", type=Path, default=Path("reports/judge-calibration.md"))
@@ -71,6 +78,10 @@ def main(argv: list[str] | None = None) -> int:
 
     store = Store(args.data_dir)
     rows = build_rows(run, store, args.n, args.seed, stratify=args.stratify)
+    if args.format == "xlsx":
+        write_xlsx(args.out.with_suffix(".xlsx"), rows)
+        print(f"written {args.out.with_suffix('.xlsx')} with {len(rows)} examples")
+        return 0
     write_csv(args.out, rows, blind=args.blind)
     print(f"written {args.out} with {len(rows)} examples")
     return 0

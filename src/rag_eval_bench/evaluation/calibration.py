@@ -106,7 +106,71 @@ def write_csv(path: Path, rows: list[LabelRow], *, blind: bool = False) -> None:
             writer.writerow({key: value for key, value in record.items() if key in fields})
 
 
+def write_xlsx(path: Path, rows: list[LabelRow]) -> None:
+    """Write the same table as an Excel workbook with inputs constrained to 0-2."""
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "labels"
+    header = [field for field in FIELDS if not field.startswith("judge_")]
+    sheet.append(header)
+    for row in rows:
+        sheet.append(
+            [
+                row.id,
+                row.question,
+                row.answer,
+                row.context,
+                None,
+                None,
+                None,
+            ]
+        )
+
+    widths = {"A": 7, "B": 42, "C": 60, "D": 60, "E": 13, "F": 13, "G": 28}
+    for column, width in widths.items():
+        sheet.column_dimensions[column].width = width
+    for cell in sheet[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", start_color="5B80A8")
+    for row in sheet.iter_rows(min_row=2, min_col=2, max_col=4):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+    for row in sheet.iter_rows(min_row=2, min_col=5, max_col=6):
+        for cell in row:
+            cell.alignment = Alignment(horizontal="center")
+
+    validation = DataValidation(type="list", formula1="'0,1,2'", allow_blank=True)
+    sheet.add_data_validation(validation)
+    validation.add(f"E2:F{len(rows) + 1}")
+
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = f"A1:G{len(rows) + 1}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    workbook.save(path)
+
+
 def read_labels(path: Path) -> list[dict[str, str]]:
+    if path.suffix.lower() == ".xlsx":
+        from openpyxl import load_workbook
+
+        workbook = load_workbook(path, read_only=True, data_only=True)
+        sheet = workbook.active
+        rows = list(sheet.iter_rows(values_only=True))
+        if not rows:
+            return []
+        header = [str(cell) if cell is not None else "" for cell in rows[0]]
+        return [
+            {
+                key: ("" if value is None else str(value))
+                for key, value in zip(header, row, strict=False)
+            }
+            for row in rows[1:]
+        ]
     with path.open(encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
 

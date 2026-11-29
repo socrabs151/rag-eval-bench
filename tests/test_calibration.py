@@ -14,6 +14,7 @@ from rag_eval_bench.evaluation.calibration import (
     read_labels,
     render_markdown,
     write_csv,
+    write_xlsx,
 )
 from rag_eval_bench.evaluation.runner import run_experiment
 from rag_eval_bench.storage import Store
@@ -130,3 +131,18 @@ def test_evaluation_falls_back_to_run_scores(tmp_path: Path) -> None:
 
     assert report["faithfulness"]["kappa"] == pytest.approx(1.0)
     assert report["relevance"]["accuracy"] == pytest.approx(1.0)
+
+
+def test_xlsx_roundtrip_keeps_blank_human_columns(tmp_path: Path) -> None:
+    rows = [
+        LabelRow("1", "q", "a", "c", judge_faithfulness=2, judge_relevance=1),
+        LabelRow("2", "q2", "a2", "c2", judge_faithfulness=1, judge_relevance=2),
+    ]
+    path = tmp_path / "labels.xlsx"
+
+    write_xlsx(path, rows)
+    loaded = read_labels(path)
+
+    assert [row["id"] for row in loaded] == ["1", "2"]
+    assert loaded[0]["human_faithfulness"] == ""
+    assert "judge_faithfulness" not in loaded[0]
