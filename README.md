@@ -181,8 +181,12 @@ with no context), but agreement is still far from the 0.6 target and the answer-
 dropped. The remaining support with an empty context comes from statements about missing
 information, which are counted separately. The judge is a serious attempt, not yet a measuring
 instrument: judge metrics stay experimental, the headline number stays the verdict accuracy
-against gold labels. Next: exclude absence claims from the score and add an anchored rubric,
-then calibrate on 40-80 human labels.
+against gold labels. The first human check explains the gap: 21 statements were labelled by hand (on machine
+translation, originals available). Twelve of fourteen positive judgements rested on the absence
+marker, so kappa was 0.17. With absence claims excluded from the score, kappa is **0.31** and
+accuracy 0.76, and the judge stops inflating. It becomes a measuring instrument only when kappa
+reaches 0.6 on at least 100 labels, with an anchored rubric; until then judge metrics stay
+experimental.
 
 Reports: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
 [reports/judge-agreement.md](reports/judge-agreement.md),
