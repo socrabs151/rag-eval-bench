@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import shutil
+import tarfile
 import time
 import urllib.request
 from collections.abc import Callable, Iterator
@@ -76,6 +77,12 @@ SPECS: dict[str, DatasetSpec] = {
                 url=f"{SCIFACT_BASE}/queries.jsonl",
                 sha256="9db7df096f7414435d52bafcbacf814c30cea50eb565c1e8fa6d11440759bba8",
                 size=129085,
+            ),
+            Artifact(
+                path="_source/data.tar.gz",
+                url="https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+                sha256="11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+                size=3115079,
             ),
             Artifact(
                 path="_source/qrels/test.tsv",
@@ -208,6 +215,35 @@ def _read_qrels(path: Path) -> dict[str, list[str]]:
     return qrels
 
 
+def _read_reference_labels(source_dir: Path) -> dict[str, str]:
+    """Claim text -> gold verdict from the official dev split, when available."""
+
+    archive = source_dir / "_source" / "data.tar.gz"
+    if not archive.is_file():
+        return {}
+    labels: dict[str, str] = {}
+    with tarfile.open(archive, "r:gz") as tar:
+        member = tar.extractfile("data/claims_dev.jsonl")
+        if member is None:
+            return {}
+        for line in member.read().decode("utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            marks = {
+                entry.get("label")
+                for entries in (row.get("evidence") or {}).values()
+                for entry in entries
+            }
+            if "SUPPORT" in marks:
+                labels[row["claim"].strip().lower()] = "SUPPORT"
+            elif "CONTRADICT" in marks:
+                labels[row["claim"].strip().lower()] = "CONTRADICT"
+            else:
+                labels[row["claim"].strip().lower()] = "NOINFO"
+    return labels
+
+
 def convert_scifact(
     source_dir: Path, destination: Path, spec: DatasetSpec
 ) -> tuple[DatasetRecord, int, int]:
@@ -224,6 +260,7 @@ def convert_scifact(
         for row in _read_jsonl(source_dir / "_source" / "queries.jsonl")
     }
     qrels = _read_qrels(source_dir / "_source" / "qrels" / "test.tsv")
+    reference = _read_reference_labels(source_dir)
 
     questions = [
         Question(
@@ -233,6 +270,7 @@ def convert_scifact(
             dataset="scifact",
             gold_doc_ids=sorted(qrels[query_id], key=_sort_key),
             tags=["beir", "scifact", "retrieval", "claim"],
+            reference_label=reference.get(text.strip().lower()),
         )
         for query_id, text in queries.items()
         if qrels.get(query_id)

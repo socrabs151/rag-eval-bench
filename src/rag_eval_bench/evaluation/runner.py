@@ -21,6 +21,7 @@ from ..retrieval.rerank import RERANKER_MODELS, CrossEncoderReranker, Reranker
 from ..schemas import ExampleRecord, ExperimentConfig, RunRecord, SeriesPoint, StageRecord
 from ..storage import Store
 from .metrics import recall_at_k, reciprocal_rank, token_f1
+from .verdicts import parse_verdict
 
 
 def build_retriever(
@@ -125,6 +126,8 @@ def run_experiment(
     rerank_times: list[int] = []
     faithfulness_values: list[float] = []
     relevance_values: list[float] = []
+    verdict_hits: list[float] = []
+    verdict_parsed: list[float] = []
     costs: list[float] = []
     series_f1: list[SeriesPoint] = []
     series_recall: list[SeriesPoint] = []
@@ -157,6 +160,11 @@ def run_experiment(
             faithfulness_values.append(faithfulness)
             relevance_values.append(relevance)
 
+        verdict = parse_verdict(generation.text)
+        if question.reference_label:
+            verdict_parsed.append(1.0 if verdict else 0.0)
+            verdict_hits.append(1.0 if verdict == question.reference_label else 0.0)
+
         scored = bool(question.expected_answer.strip())
         f1 = token_f1(generation.text, question.expected_answer) if scored else 0.0
         recall = recall_at_k(retrieved_ids, question.gold_doc_ids, k)
@@ -180,6 +188,8 @@ def run_experiment(
                 faithfulness=round(faithfulness, 3) if faithfulness is not None else None,
                 relevance=round(relevance, 3) if relevance is not None else None,
                 judge_reason=judgment.reason if judge_impl is not None else None,
+                verdict=verdict,
+                reference_label=question.reference_label,
                 latency_ms=latency,
             )
         )
@@ -227,6 +237,14 @@ def run_experiment(
                 {"faithfulness": round(mean(faithfulness_values), 3)} if faithfulness_values else {}
             ),
             **({"judge_relevance": round(mean(relevance_values), 3)} if relevance_values else {}),
+            **(
+                {
+                    "verdict_accuracy": round(mean(verdict_hits), 3),
+                    "verdict_parsed": round(mean(verdict_parsed), 3),
+                }
+                if verdict_hits
+                else {}
+            ),
             "retrieval_ms": round(mean(retrieval_times)),
             **({"rerank_ms": round(mean(rerank_times))} if reranker_impl is not None else {}),
             "latency_ms": round(mean(latencies)),

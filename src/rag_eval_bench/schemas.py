@@ -23,6 +23,7 @@ class Question(Schema):
     dataset: str = "ml-glossary"
     gold_doc_ids: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+    reference_label: str | None = None
 
 
 class ExperimentConfig(Schema):
@@ -49,6 +50,8 @@ class ExampleRecord(Schema):
     faithfulness: float | None = None
     relevance: float | None = None
     judge_reason: str | None = None
+    verdict: str | None = None
+    reference_label: str | None = None
     latency_ms: int
 
 

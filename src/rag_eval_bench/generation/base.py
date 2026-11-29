@@ -31,8 +31,10 @@ def build_claim_prompt(question: str, contexts: Sequence[RetrievedChunk]) -> str
     context_text = "\n".join(blocks) if blocks else "No context retrieved."
     return (
         "The input is a scientific claim. Using only the context below, decide whether the "
-        "claim is supported, refuted, or there is not enough information. Then explain the "
-        "verdict in one or two sentences and cite sources as [n].\n\n"
+        "claim is supported, refuted, or there is not enough information.\n"
+        "Start with a line of exactly this form, choosing one word group from the brackets:\n"
+        "Verdict: [SUPPORT|CONTRADICT|NOT ENOUGH INFORMATION]\n"
+        "Then explain the verdict in one or two sentences and cite sources as [n].\n\n"
         f"Context:\n{context_text}\n\nClaim: {question}\nVerdict:"
     )
 
