@@ -73,11 +73,15 @@ def main(argv: list[str] | None = None) -> int:
 
     primary = ChecklistJudge(args.judge, client, temperature=0.0)
     clean: dict[str, float] = {}
+    rejected = 0
+    statements_total = 0
     for example in sample:
         judgment = primary.judge(
             example.question, example.answer, hits_for(example, example, texts)
         )
         clean[example.id] = judgment.share
+        rejected += judgment.invalid_quotes
+        statements_total += len(judgment.statements)
         cost += judgment.cost_rub
 
     if args.only_empty:
@@ -181,6 +185,11 @@ def main(argv: list[str] | None = None) -> int:
             "corrupted_mean": round(statistics.mean(corrupted.values()), 3),
             "detection_recall": round(sum(detected) / len(detected), 3),
         },
+        "quotes": {
+            "rejected": rejected,
+            "statements": statements_total,
+            "rejected_share": round(rejected / statements_total, 3) if statements_total else 0.0,
+        },
         "cost_rub": round(cost, 2),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -200,6 +209,8 @@ def render(report: dict[str, object]) -> str:
     return (
         f"# Judge reliability: {report['judge']} vs {report['second_judge']}\n\n"
         f"- examples: {report['examples']}\n"
+        f"- quotes rejected as not found in context: {report['quotes']['rejected']}"
+        f" of {report['quotes']['statements']} ({report['quotes']['rejected_share']})\n"
         f"- cost: {report['cost_rub']} RUB\n\n"
         "## Self-consistency (temperature 0.7, repeated passes)\n\n"
         f"- mean standard deviation of the supported share: {c['mean_share_std']}\n"

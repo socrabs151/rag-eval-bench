@@ -65,7 +65,6 @@ def test_checklist_share_is_computed_from_statements() -> None:
         "no json",
         json.dumps({"statements": []}),
         json.dumps({"statements": [{"text": "", "quote": "", "supported": True}]}),
-        json.dumps({"statements": [{"text": "one", "quote": "", "supported": True}]}),
         json.dumps({"statements": [{"text": "one", "quote": "q", "supported": "yes"}]}),
     ],
 )
@@ -77,7 +76,9 @@ def test_checklist_rejects_invalid_output(payload: str) -> None:
 def test_runner_records_checklist_mode(tmp_path: object) -> None:
     import pathlib
 
-    payload = json.dumps({"statements": [{"text": "one", "quote": "Passage.", "supported": True}]})
+    payload = json.dumps(
+        {"statements": [{"text": "one", "quote": "(no matching passage)", "supported": True}]}
+    )
     root = pathlib.Path(__file__).resolve().parents[1]
 
     record = run_experiment(
@@ -96,3 +97,45 @@ def test_runner_records_checklist_mode(tmp_path: object) -> None:
     assert record.metrics["faithfulness_checklist"] == pytest.approx(1.0)
     assert "faithfulness" not in record.metrics
     assert record.examples[0].checklist == pytest.approx(1.0)
+
+
+def test_quote_must_be_found_in_context() -> None:
+    payload = json.dumps(
+        {
+            "statements": [
+                {"text": "one", "quote": "Passage.", "supported": True},
+                {"text": "two", "quote": "absent words", "supported": True},
+            ]
+        }
+    )
+    judge = ChecklistJudge("m", FakeClient(payload))
+
+    judgment = judge.judge("q", "answer", _hits())
+
+    assert judgment.share == pytest.approx(0.5)
+    assert judgment.invalid_quotes == 1
+    assert judgment.statements[1].supported is False
+
+
+def test_absence_marker_is_counted_separately() -> None:
+    payload = json.dumps(
+        {"statements": [{"text": "no data", "quote": "(no matching passage)", "supported": True}]}
+    )
+    judge = ChecklistJudge("m", FakeClient(payload))
+
+    judgment = judge.judge("q", "answer", _hits())
+
+    assert judgment.share == pytest.approx(1.0)
+    assert judgment.absence_claims == 1
+    assert judgment.invalid_quotes == 0
+
+
+def test_verification_can_be_disabled() -> None:
+    payload = json.dumps(
+        {"statements": [{"text": "one", "quote": "absent words", "supported": True}]}
+    )
+    judge = ChecklistJudge("m", FakeClient(payload), verify_quotes=False)
+
+    judgment = judge.judge("q", "answer", _hits())
+
+    assert judgment.share == pytest.approx(1.0)
