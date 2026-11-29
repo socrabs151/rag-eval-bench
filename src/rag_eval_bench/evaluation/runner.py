@@ -176,8 +176,8 @@ def run_experiment(
                 faithfulness_values.append(faithfulness)
                 relevance_values.append(relevance)
 
-        verdict = parse_verdict(generation.text)
-        if question.reference_label:
+        verdict = parse_verdict(generation.text) if generator == "llm" else None
+        if question.reference_label and verdict is not None:
             verdict_parsed.append(1.0 if verdict else 0.0)
             verdict_hits.append(1.0 if verdict == question.reference_label else 0.0)
 

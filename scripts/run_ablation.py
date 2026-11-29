@@ -92,7 +92,7 @@ def render_markdown(
     chunk_overlap: int,
 ) -> str:
     header = (
-        "| Retrieval | Recall@5 | MRR@10 | retrieval, ms (mean) | rerank, ms (mean) | "
+        f"| Retrieval | Recall@{k} | MRR@{k} | retrieval, ms (mean) | rerank, ms (mean) | "
         "total p50, ms | total p95, ms |\n"
         "|---|---:|---:|---:|---:|---:|---:|\n"
     )
@@ -101,12 +101,14 @@ def render_markdown(
         metrics = row["metrics"]
         assert isinstance(metrics, dict)
         rerank_ms = metrics.get("rerank_ms", "—")
+        recall_key = next(key for key in metrics if key.startswith("recall_at_"))
+        mrr_key = next(key for key in metrics if key.startswith("mrr_at_"))
         lines.append(
             "| {label} | {recall:.3f} | {mrr:.3f} | {retrieval} | {rerank} | "
             "{p50:.0f} | {p95:.0f} |".format(
                 label=row["label"],
-                recall=metrics["recall_at_5"],
-                mrr=metrics["mrr_at_10"],
+                recall=metrics[recall_key],
+                mrr=metrics[mrr_key],
                 retrieval=metrics["retrieval_ms"],
                 rerank=rerank_ms,
                 p50=row["p50_ms"],
@@ -122,7 +124,7 @@ def render_markdown(
         f"- generator: extractive baseline (its time is included in the totals)\n"
         f"- runs are stored in `artifacts/runs/` and named `ablation-*`\n\n"
         f"{header}{chr(10).join(lines)}\n\n"
-        "Recall@5 and MRR@10 follow the runner: a hit is a retrieved chunk whose "
+        f"Recall@{k} and MRR@{k} follow the runner: a hit is a retrieved chunk whose "
         "document is in the relevance judgements.\n"
     )
 

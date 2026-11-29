@@ -115,21 +115,21 @@ data is downloaded at run time and is not committed here.
 [`reports/scifact-ablation.md`](reports/scifact-ablation.md) together with a JSON copy. The table
 below is that report, regenerated as a whole; nothing is typed by hand.
 
-| Retrieval | Recall@5 | MRR@10 | retrieval, ms | rerank, ms | total p50, ms | total p95, ms |
+| Retrieval | Recall@5 | MRR@5 | retrieval, ms | rerank, ms | total p50, ms | total p95, ms |
 |---|---:|---:|---:|---:|---:|---:|
-| BM25 | 0.650 | 0.545 | 143 | — | 138 | 194 |
-| Dense (multilingual e5-small) | 0.623 | 0.534 | 18 | — | 18 | 22 |
-| Hybrid (RRF) | 0.703 | 0.599 | 232 | — | 218 | 384 |
-| Hybrid + cross-encoder | 0.747 | 0.625 | 245 | 257 | 485 | 680 |
+| BM25 | 0.650 | 0.545 | 142 | — | 138 | 202 |
+| Dense (e5-small, query/passage prefixes) | 0.673 | 0.594 | 21 | — | 21 | 25 |
+| Hybrid (RRF) | 0.713 | 0.604 | 243 | — | 230 | 406 |
+| Hybrid + cross-encoder | 0.757 | 0.631 | 256 | 270 | 504 | 711 |
 
 Setup: 300 judged claims, `k=5`, 20 reranker candidates, 400-character chunks with 50 overlap, the
 extractive generator. Latency is mean per query, the index build is excluded, and the totals are
 p50/p95 over examples; the machine is CPU-only, so wall-clock will differ elsewhere.
 
-What the numbers say: hybrid RRF beats both first-stage retrievers, and the cross-encoder adds
-4.4 recall points at roughly twice the latency. The small multilingual dense model is slightly
-worse than BM25 on English biomedical abstracts, which is the expected result for this corpus and
-a reason to try a larger or domain-tuned encoder next.
+What the numbers say: with the E5 query: / passage: prefixes dense is now ahead of BM25
+(0.673 vs 0.650), hybrid RRF beats both first-stage retrievers, and the cross-encoder adds
+4.4 recall points at roughly twice the latency. MRR is cut at k, so the column is MRR@5, not
+MRR@10 as in earlier drafts of this table.
 
 Full reproduction takes about 30 minutes on CPU:
 
