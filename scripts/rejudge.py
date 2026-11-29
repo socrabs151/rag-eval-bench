@@ -42,13 +42,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-dir", type=Path, default=Path("datasets/scifact"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--max-tokens", type=int, default=800)
     args = parser.parse_args(argv)
 
     run = RunRecord.model_validate_json(args.run.read_text(encoding="utf-8"))
     store = Store(args.data_dir)
     texts = {doc.id: (doc.title, doc.text) for doc in store.corpus}
     task = "claim" if "claim" in store.questions[0].tags else "qa"
-    judge = LLMJudge(args.judge, PolzaClient.from_env(), task=task)
+    judge = LLMJudge(args.judge, PolzaClient.from_env(), task=task, max_tokens=args.max_tokens)
 
     examples = run.examples[: args.limit] if args.limit else run.examples
     scores: dict[str, dict[str, object]] = {}

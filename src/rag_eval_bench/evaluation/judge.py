@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from ..llm import ChatModel
 from ..retrieval.base import RetrievedChunk
 
-DEFAULT_MAX_TOKENS = 200
+DEFAULT_MAX_TOKENS = 600
 DEFAULT_MAX_CONTEXT_CHARS = 6000
 MAX_SCORE = 2
 
