@@ -11,7 +11,8 @@ from ..retrieval.base import RetrievedChunk
 DEFAULT_MAX_TOKENS = 800
 DEFAULT_MAX_CONTEXT_CHARS = 6000
 ABSENCE_MARKER = "(no matching passage)"
-MIN_QUOTE_CHARS = 4
+MIN_QUOTE_CHARS = 12
+MIN_QUOTE_WORDS = 3
 
 PROMPT = f"""You verify an answer against retrieved context.
 
@@ -48,7 +49,7 @@ class ChecklistStatement:
 @dataclass(frozen=True)
 class ChecklistJudgment:
     statements: tuple[ChecklistStatement, ...]
-    share: float
+    share: float | None
     cost_rub: float
     invalid_quotes: int = 0
     absence_claims: int = 0
@@ -102,7 +103,7 @@ class ChecklistJudge:
             statements, invalid, absence = _verify(statements, contexts)
         factual = sum(1 for item in statements if not _is_absence(item))
         supported = sum(1 for item in statements if item.supported and not _is_absence(item))
-        share = supported / factual if factual else 1.0
+        share = supported / factual if factual else None
         return ChecklistJudgment(
             statements=tuple(statements),
             share=share,
@@ -136,7 +137,9 @@ def _verify(
             absence += 1
             checked.append(item)
             continue
-        if len(quote) >= MIN_QUOTE_CHARS and quote in haystack:
+        if (
+            len(quote) >= MIN_QUOTE_CHARS or len(quote.split()) >= MIN_QUOTE_WORDS
+        ) and quote in haystack:
             checked.append(item)
             continue
         invalid += 1

@@ -169,7 +169,8 @@ def run_experiment(
             costs.append(judgment.cost_rub)
             if isinstance(judgment, ChecklistJudgment):
                 checklist = judgment.share
-                checklist_values.append(checklist)
+                if checklist is not None:
+                    checklist_values.append(checklist)
             else:
                 faithfulness = judgment.faithfulness / MAX_SCORE
                 relevance = judgment.relevance / MAX_SCORE

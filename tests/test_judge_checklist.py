@@ -37,7 +37,12 @@ class FakeClient:
 
 def _hits() -> list[RetrievedChunk]:
     return [
-        RetrievedChunk(chunk=Chunk(id="a#0", doc_id="a", title="T", text="Passage."), score=1.0)
+        RetrievedChunk(
+            chunk=Chunk(
+                id="a#0", doc_id="a", title="T", text="Passage with enough words to verify."
+            ),
+            score=1.0,
+        )
     ]
 
 
@@ -45,7 +50,7 @@ def test_checklist_share_is_computed_from_statements() -> None:
     payload = json.dumps(
         {
             "statements": [
-                {"text": "one", "quote": "Passage.", "supported": True},
+                {"text": "one", "quote": "Passage with enough words to verify.", "supported": True},
                 {"text": "two", "quote": "", "supported": False},
             ]
         }
@@ -94,17 +99,17 @@ def test_runner_records_checklist_mode(tmp_path: object) -> None:
     )
 
     assert record.config.judge_mode == "checklist"
-    assert record.metrics["faithfulness_checklist"] == pytest.approx(1.0)
+    assert "faithfulness_checklist" not in record.metrics
     assert "faithfulness" not in record.metrics
-    assert record.examples[0].checklist == pytest.approx(1.0)
+    assert record.examples[0].checklist is None
 
 
 def test_quote_must_be_found_in_context() -> None:
     payload = json.dumps(
         {
             "statements": [
-                {"text": "one", "quote": "Passage.", "supported": True},
-                {"text": "two", "quote": "absent words", "supported": True},
+                {"text": "one", "quote": "Passage with enough words to verify.", "supported": True},
+                {"text": "two", "quote": "absent words that do not occur", "supported": True},
             ]
         }
     )
@@ -125,14 +130,18 @@ def test_absence_marker_is_counted_separately() -> None:
 
     judgment = judge.judge("q", "answer", _hits())
 
-    assert judgment.share == pytest.approx(1.0)
+    assert judgment.share is None
     assert judgment.absence_claims == 1
     assert judgment.invalid_quotes == 0
 
 
 def test_verification_can_be_disabled() -> None:
     payload = json.dumps(
-        {"statements": [{"text": "one", "quote": "absent words", "supported": True}]}
+        {
+            "statements": [
+                {"text": "one", "quote": "absent words that do not occur", "supported": True}
+            ]
+        }
     )
     judge = ChecklistJudge("m", FakeClient(payload), verify_quotes=False)
 
@@ -145,7 +154,7 @@ def test_absence_claims_do_not_inflate_the_share() -> None:
     payload = json.dumps(
         {
             "statements": [
-                {"text": "fact", "quote": "absent words", "supported": True},
+                {"text": "fact", "quote": "absent words that do not occur", "supported": True},
                 {"text": "no data", "quote": "(no matching passage)", "supported": True},
             ]
         }
