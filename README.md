@@ -161,21 +161,27 @@ Confusion, gold rows against predicted columns:
 | CONTRADICT | 2 | 45 | 17 |
 | NOINFO | 12 | 12 | 88 |
 
-Two checks on the judge itself, because a judge number without a reliability check is a guess:
+Judge reliability, measured without human labels — first with a holistic 0-2 judge, then with a
+sentence-level checklist judge whose score is computed rather than judged:
 
-- **Inter-judge.** The same 120 answers were re-judged with gpt-5-mini. Cohen's kappa is
-  -0.14 for faithfulness and 0.0 for relevance: the models use the scale differently, so judge
-  scores are published as experimental, not as a quality claim.
-- **Planted errors.** Answers stay, contexts are swapped for another example's contexts.
-  Faithfulness drops from 1.53 to 0.40 (paired bootstrap p < 0.0001, 70 % of examples drop), so
-  the judge does read the context rather than the fluency of the answer.
+| Check | Holistic judge | Checklist judge |
+|---|---|---|
+| Second model on the same answers (kappa) | -0.14 | 0.36 |
+| Self-consistency, 3 passes at temperature 0.7 (kappa / share std) | — | 0.66 / 0.08 |
+| Planted errors, swapped contexts (detection) | score 1.53 → 0.40 | 0.14 |
+| Planted errors, context removed (detection) | — | 0.43 |
 
-Reports: [
-eports/scifact-verdicts.md](reports/scifact-verdicts.md),
-[
-eports/judge-agreement.md](reports/judge-agreement.md),
-[
-eports/perturbation.md](reports/perturbation.md).
+The checklist judge is more stable than the holistic one, but it still calls 59 % of statements
+supported when there is no context at all. It is a measurement attempt, not a measuring
+instrument, so judge metrics are published as experimental and the headline number stays the
+verdict accuracy against gold labels. Next step: require a verbatim quote for every supported
+statement and verify it mechanically against the context, then add an anchored rubric.
+
+Reports: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
+[reports/judge-agreement.md](reports/judge-agreement.md),
+[reports/judge-reliability.md](reports/judge-reliability.md),
+[reports/judge-empty-context.md](reports/judge-empty-context.md),
+[reports/perturbation.md](reports/perturbation.md).
 
 ## How the evaluation works
 
