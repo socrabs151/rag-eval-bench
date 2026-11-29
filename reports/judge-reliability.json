@@ -1,0 +1,23 @@
+{
+  "run": "hybrid-20261129-111747",
+  "judge": "openai/gpt-4o-mini",
+  "second_judge": "deepseek/deepseek-v3.2",
+  "examples": 24,
+  "consistency": {
+    "mean_share_std": 0.078,
+    "stable_share": 0.75,
+    "kappa_between_passes": 0.657
+  },
+  "inter_model": {
+    "kappa_fully_supported": 0.357,
+    "accuracy_fully_supported": 0.75,
+    "mean_abs_share_gap": 0.147
+  },
+  "planted": {
+    "examples": 14,
+    "clean_mean": 0.837,
+    "corrupted_mean": 0.795,
+    "detection_recall": 0.143
+  },
+  "cost_rub": 3.67
+}
