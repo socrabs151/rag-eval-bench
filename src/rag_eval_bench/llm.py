@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -12,7 +13,7 @@ from typing import Any, Protocol
 
 DEFAULT_BASE_URL = "https://polza.ai/api"
 DEFAULT_TIMEOUT_SECONDS = 90
-DEFAULT_ATTEMPTS = 3
+DEFAULT_ATTEMPTS = 5
 RETRY_STATUSES = {408, 409, 425, 429, 500, 502, 503, 504}
 
 
@@ -110,11 +111,16 @@ class PolzaClient:
                 last_error = _describe_http_error(error)
                 if error.code not in RETRY_STATUSES or attempt == self._attempts:
                     raise LLMError(f"{error.code}: {last_error}") from error
-            except (urllib.error.URLError, TimeoutError) as error:
+            except (
+                urllib.error.URLError,
+                TimeoutError,
+                ConnectionError,
+                http.client.HTTPException,
+            ) as error:
                 last_error = str(error)
                 if attempt == self._attempts:
                     raise LLMError(f"network error: {last_error}") from error
-            self._sleep(min(2**attempt, 8))
+            self._sleep(min(2**attempt, 15))
         raise LLMError(f"no completion after {self._attempts} attempts: {last_error}")
 
 

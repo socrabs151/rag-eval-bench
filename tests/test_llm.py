@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import urllib.error
@@ -119,7 +120,7 @@ def test_client_errors_are_not_retried() -> None:
 
 def test_network_error_is_retried_and_reported() -> None:
     opener = FakeOpener([urllib.error.URLError("down")] * 3)
-    client = build_client(opener)
+    client = build_client(opener, attempts=3)
 
     with pytest.raises(LLMError, match="network error"):
         client.complete([{"role": "user", "content": "hi"}], model="m")
@@ -153,3 +154,13 @@ def test_from_env_prefers_process_environment(
     client = PolzaClient.from_env(path)
 
     assert client._api_key == "from-env"
+
+
+def test_dropped_connection_is_retried() -> None:
+    opener = FakeOpener([http.client.RemoteDisconnected("closed"), FakeResponse(_payload())])
+    client = build_client(opener)
+
+    completion = client.complete([{"role": "user", "content": "hi"}], model="m")
+
+    assert completion.text == '{"ok": true}'
+    assert len(opener.requests) == 2
