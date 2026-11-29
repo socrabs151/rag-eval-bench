@@ -47,16 +47,16 @@ def main() -> int:
 
     template = (ROOT / "scripts/label_page.html").read_text(encoding="utf-8")
     template = template.replace(
-        "<div class=\"context\" id=\"context\"></div>\n    </details>",
-        "<div class=\"context\" id=\"context\"></div>\n    </details>\n"
+        '<div class="context" id="context"></div>\n    </details>',
+        '<div class="context" id="context"></div>\n    </details>\n'
         "    <details>\n      <summary>Оригинал (English)</summary>\n"
-        "      <div class=\"context\" id=\"original\"></div>\n    </details>",
+        '      <div class="context" id="original"></div>\n    </details>',
     )
     template = template.replace(
-        "document.getElementById(\"context\").textContent = item.context;",
-        "document.getElementById(\"context\").textContent = item.context;\n"
-        "  document.getElementById(\"original\").textContent = "
-        "(item.claim_en || item.claim) + \"\\n\\n\" + (item.statement_en || item.statement);",
+        'document.getElementById("context").textContent = item.context;',
+        'document.getElementById("context").textContent = item.context;\n'
+        '  document.getElementById("original").textContent = '
+        '(item.claim_en || item.claim) + "\\n\\n" + (item.statement_en || item.statement);',
     )
     template = template.replace(
         "Ответы сохраняются в браузере автоматически.",

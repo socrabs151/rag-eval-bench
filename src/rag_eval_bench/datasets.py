@@ -99,8 +99,8 @@ SPECS: dict[str, DatasetSpec] = {
             ),
             (
                 "Composition",
-                "5183 abstracts, 1109 claims in total, 300 claims in the test split "
-                "with relevance judgements.",
+                "5183 abstracts, 1109 claims in total. 300 judged claims: qrels from the "
+                "mteb test file, gold verdicts from claims_dev, so this is a validation split.",
             ),
             (
                 "Collection",

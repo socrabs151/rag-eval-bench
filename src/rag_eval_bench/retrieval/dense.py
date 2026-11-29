@@ -25,14 +25,14 @@ class DenseRetriever:
         self._chunks = list(chunks)
         self._model = SentenceTransformer(model_name)
         self._vectors = self._model.encode(
-            [chunk.text for chunk in self._chunks],
+            [f"passage: {chunk.text}" for chunk in self._chunks],
             batch_size=batch_size,
             normalize_embeddings=True,
             show_progress_bar=False,
         )
 
     def search(self, query: str, k: int) -> list[RetrievedChunk]:
-        vector = self._model.encode([query], normalize_embeddings=True)[0]
+        vector = self._model.encode([f"query: {query}"], normalize_embeddings=True)[0]
         scores = self._vectors @ vector
         order = scores.argsort()[::-1][:k]
         return [

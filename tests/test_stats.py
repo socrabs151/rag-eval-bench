@@ -74,8 +74,8 @@ def test_per_example_metrics_align_with_runs(tmp_path: Path) -> None:
     store = Store(ROOT / "data")
     record = run_experiment(store=store, artifacts_dir=tmp_path, k=3)
 
-    recall = module.per_example(record, store, "recall_at_5")
-    mrr = module.per_example(record, store, "mrr_at_10")
+    recall = module.per_example(record, store, "recall")
+    mrr = module.per_example(record, store, "mrr")
 
     assert len(recall) == len(record.examples)
     assert all(value in (0.0, 1.0) for value in recall.values())

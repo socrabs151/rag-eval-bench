@@ -148,8 +148,8 @@ def test_retrieval_only_dataset_has_no_answer_metrics(tmp_path: Path) -> None:
     assert record.dataset == "scifact"
     assert "f1" not in record.metrics
     assert "f1" not in record.series
-    assert record.metrics["recall_at_5"] >= 0.0
-    assert record.metrics["mrr_at_10"] >= 0.0
+    assert record.metrics[f"recall_at_{record.config.k}"] >= 0.0
+    assert record.metrics[f"mrr_at_{record.config.k}"] >= 0.0
 
 
 def test_datasets_file_is_valid_json(tmp_path: Path) -> None:

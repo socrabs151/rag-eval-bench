@@ -184,7 +184,7 @@ def run_experiment(
         scored = bool(question.expected_answer.strip())
         f1 = token_f1(generation.text, question.expected_answer) if scored else 0.0
         recall = recall_at_k(retrieved_ids, question.gold_doc_ids, k)
-        rr = reciprocal_rank(retrieved_ids, question.gold_doc_ids)
+        rr = reciprocal_rank(retrieved_ids, question.gold_doc_ids, cut=k)
 
         if scored:
             f1_values.append(f1)
@@ -250,8 +250,8 @@ def run_experiment(
             limit=limit,
         ),
         metrics={
-            "recall_at_5": round(mean(recall_values), 3),
-            "mrr_at_10": round(mean(rr_values), 3),
+            f"recall_at_{k}": round(mean(recall_values), 3),
+            f"mrr_at_{k}": round(mean(rr_values), 3),
             **({"f1": round(mean(f1_values), 3)} if has_answers else {}),
             **(
                 {"faithfulness": round(mean(faithfulness_values), 3)} if faithfulness_values else {}
@@ -280,8 +280,8 @@ def run_experiment(
         },
         series={
             **({"f1": series_f1} if has_answers else {}),
-            "recall_at_5": series_recall,
-            "mrr_at_10": series_mrr,
+            f"recall_at_{k}": series_recall,
+            f"mrr_at_{k}": series_mrr,
             "latency_ms": series_latency,
         },
         stages=[

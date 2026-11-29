@@ -2,7 +2,7 @@
 
     python scripts/compare_runs.py \\
         --run-a artifacts/runs/a.json --run-b artifacts/runs/b.json \\
-        --data-dir datasets/scifact --metric recall_at_5
+        --data-dir datasets/scifact --metric recall
 """
 
 from __future__ import annotations
@@ -24,17 +24,19 @@ from rag_eval_bench.evaluation.stats import (  # noqa: E402
 from rag_eval_bench.schemas import RunRecord  # noqa: E402
 from rag_eval_bench.storage import Store  # noqa: E402
 
-METRICS = ("recall_at_5", "mrr_at_10", "f1", "faithfulness", "judge_relevance", "latency_ms")
+METRICS = ("recall", "mrr", "f1", "faithfulness", "judge_relevance", "latency_ms")
 
 
 def per_example(run: RunRecord, store: Store, metric: str) -> dict[str, float]:
     gold = {question.id: question.gold_doc_ids for question in store.questions}
     values: dict[str, float] = {}
     for example in run.examples:
-        if metric == "recall_at_5":
+        if metric == "recall":
             value = recall_at_k(example.retrieved_ids, gold.get(example.id, []), run.config.k)
-        elif metric == "mrr_at_10":
-            value = reciprocal_rank(example.retrieved_ids, gold.get(example.id, []))
+        elif metric == "mrr":
+            value = reciprocal_rank(
+                example.retrieved_ids, gold.get(example.id, []), cut=run.config.k
+            )
         elif metric == "latency_ms":
             value = float(example.latency_ms)
         elif metric == "f1":
@@ -109,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-a", type=Path, required=True)
     parser.add_argument("--run-b", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("datasets/scifact"))
-    parser.add_argument("--metric", default="recall_at_5", choices=METRICS)
+    parser.add_argument("--metric", default="recall", choices=METRICS)
     parser.add_argument("--iterations", type=int, default=2000)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)

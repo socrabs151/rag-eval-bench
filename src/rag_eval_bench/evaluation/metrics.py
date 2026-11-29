@@ -39,9 +39,13 @@ def recall_at_k(retrieved_ids: Sequence[str], gold_ids: Sequence[str], k: int) -
     return 1.0 if set(retrieved_ids[:k]) & set(gold_ids) else 0.0
 
 
-def reciprocal_rank(retrieved_ids: Sequence[str], gold_ids: Sequence[str]) -> float:
+def reciprocal_rank(
+    retrieved_ids: Sequence[str], gold_ids: Sequence[str], cut: int | None = None
+) -> float:
     gold = set(gold_ids)
     for position, doc_id in enumerate(retrieved_ids, start=1):
+        if cut is not None and position > cut:
+            break
         if doc_id in gold:
             return 1.0 / position
     return 0.0
