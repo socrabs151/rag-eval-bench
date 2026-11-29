@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Разметка утверждений</title>
+<style>
+  :root { --blue:#5B80A8; --bg:#f4f6f8; --ink:#1e2430; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 20px; background:#fff; border-bottom:1px solid #dfe5ec; position:sticky; top:0; }
+  h1 { font-size:16px; margin:0; font-weight:600; }
+  .grow { flex:1; }
+  .bar { width:220px; height:8px; background:#e3e9f0; border-radius:4px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:var(--blue); transition:width .2s; }
+  .count { font-variant-numeric:tabular-nums; color:#5a6472; font-size:14px; }
+  main { max-width:1080px; margin:22px auto; padding:0 20px; }
+  .card { background:#fff; border:1px solid #dfe5ec; border-radius:10px; padding:20px; }
+  .label { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#7b8695; margin:0 0 6px; }
+  .claim { margin:0 0 18px; color:#4a5464; }
+  .statement { font-size:22px; line-height:1.45; margin:0 0 20px; font-weight:600; }
+  details { border-top:1px solid #eef1f5; padding-top:12px; }
+  summary { cursor:pointer; color:var(--blue); font-size:14px; }
+  .context { white-space:pre-wrap; font-size:14px; color:#3c4653; max-height:320px; overflow:auto; margin-top:10px; }
+  .buttons { display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+  button { font:inherit; padding:12px 20px; border-radius:8px; border:1px solid #cfd7e1; background:#fff; cursor:pointer; }
+  button:hover { border-color:var(--blue); }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.ghost { border-style:dashed; color:#7b8695; }
+  kbd { font:12px ui-monospace, Consolas, monospace; background:#eef1f5; border-radius:4px; padding:2px 6px; margin-left:6px; color:#5a6472; }
+  footer { max-width:1080px; margin:0 auto 40px; padding:0 20px; color:#7b8695; font-size:13px; }
+  .done { text-align:center; padding:40px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Утверждение поддержано контекстом?</h1>
+  <div class="grow"></div>
+  <div class="count" id="count">0 / 0</div>
+  <div class="bar"><div id="progress"></div></div>
+</header>
+<main>
+  <div class="card" id="card">
+    <p class="label">Утверждение</p>
+    <p class="claim" id="claim"></p>
+    <p class="statement" id="statement"></p>
+    <details id="ctxbox">
+      <summary>Показать контекст, который видела система</summary>
+      <div class="context" id="context"></div>
+    </details>
+    <div class="buttons">
+      <button class="primary" onclick="vote('yes')">Да, поддержано <kbd>Y</kbd></button>
+      <button onclick="vote('no')">Нет <kbd>N</kbd></button>
+      <button class="ghost" onclick="vote('unsure')">Не уверен <kbd>?</kbd></button>
+      <div class="grow"></div>
+      <button onclick="prev()">Назад <kbd>←</kbd></button>
+      <button onclick="next()">Пропустить <kbd>→</kbd></button>
+    </div>
+  </div>
+  <div class="done" id="done" hidden>
+    <h2>Готово</h2>
+    <p>Ответов: <b id="total"></b>. Сохрани результат кнопкой ниже и пришли путь к файлу.</p>
+    <button class="primary" onclick="exportJson()">Скачать результаты</button>
+  </div>
+</main>
+<footer>
+  Контекст: <b>Да</b> — утверждение прямо следует из текста; <b>Нет</b> — не следует, искажено или
+  данных нет; <b>Не уверен</b> — спорный случай. Ответы сохраняются в браузере автоматически.
+</footer>
+<script>
+const ITEMS = __DATA__;
+const KEY = "rag-labels-v1";
+const state = JSON.parse(localStorage.getItem(KEY) || "{}");
+let index = Number(localStorage.getItem(KEY + ":index") || 0);
+if (index >= ITEMS.length) index = 0;
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  localStorage.setItem(KEY + ":index", String(index));
+  render();
+}
+function vote(value) {
+  state[ITEMS[index].id] = value;
+  if (index < ITEMS.length - 1) index += 1;
+  save();
+}
+function prev() { index = Math.max(0, index - 1); save(); }
+function next() { index = Math.min(ITEMS.length - 1, index + 1); save(); }
+function render() {
+  const item = ITEMS[index];
+  if (!item) return;
+  document.getElementById("claim").textContent = item.claim;
+  document.getElementById("statement").textContent = item.statement;
+  document.getElementById("context").textContent = item.context;
+  document.getElementById("ctxbox").open = ITEMS[index].id in state ? false : false;
+  const answered = Object.keys(state).length;
+  document.getElementById("count").textContent = `${index + 1} / ${ITEMS.length} · отвечено ${answered}`;
+  document.getElementById("progress").style.width = `${(answered / ITEMS.length) * 100}%`;
+  document.getElementById("total").textContent = answered;
+  document.getElementById("done").hidden = answered < ITEMS.length;
+}
+function exportJson() {
+  const payload = { items: ITEMS.map(i => i.id), answers: state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "labels.json";
+  link.click();
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "y" || event.key === "Y" || event.key === "н" || event.key === "Н") vote("yes");
+  else if (event.key === "n" || event.key === "N" || event.key === "т" || event.key === "Т") vote("no");
+  else if (event.key === "?") vote("unsure");
+  else if (event.key === "ArrowLeft") prev();
+  else if (event.key === "ArrowRight") next();
+});
+render();
+</script>
+</body>
+</html>

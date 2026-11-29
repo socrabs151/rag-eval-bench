@@ -139,3 +139,20 @@ def test_verification_can_be_disabled() -> None:
     judgment = judge.judge("q", "answer", _hits())
 
     assert judgment.share == pytest.approx(1.0)
+
+
+def test_absence_claims_do_not_inflate_the_share() -> None:
+    payload = json.dumps(
+        {
+            "statements": [
+                {"text": "fact", "quote": "absent words", "supported": True},
+                {"text": "no data", "quote": "(no matching passage)", "supported": True},
+            ]
+        }
+    )
+    judge = ChecklistJudge("m", FakeClient(payload))
+
+    judgment = judge.judge("q", "answer", _hits())
+
+    assert judgment.share == pytest.approx(0.0)
+    assert judgment.absence_claims == 1

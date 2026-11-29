@@ -100,14 +100,20 @@ class ChecklistJudge:
         invalid = absence = 0
         if self._verify_quotes:
             statements, invalid, absence = _verify(statements, contexts)
-        supported = sum(1 for item in statements if item.supported)
+        factual = sum(1 for item in statements if not _is_absence(item))
+        supported = sum(1 for item in statements if item.supported and not _is_absence(item))
+        share = supported / factual if factual else 1.0
         return ChecklistJudgment(
             statements=tuple(statements),
-            share=supported / len(statements),
+            share=share,
             cost_rub=completion.cost_rub,
             invalid_quotes=invalid,
             absence_claims=absence,
         )
+
+
+def _is_absence(item: ChecklistStatement) -> bool:
+    return _normalize(item.quote.strip().strip('"').strip("'")) == _normalize(ABSENCE_MARKER)
 
 
 def _normalize(text: str) -> str:
