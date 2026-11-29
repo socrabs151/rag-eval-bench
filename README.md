@@ -161,21 +161,25 @@ Confusion, gold rows against predicted columns:
 | CONTRADICT | 2 | 45 | 17 |
 | NOINFO | 12 | 12 | 88 |
 
-Judge reliability, measured without human labels — first with a holistic 0-2 judge, then with a
-sentence-level checklist judge whose score is computed rather than judged:
+Judge reliability, measured without human labels. A holistic 0-2 judge first, then a
+sentence-level checklist judge, then the same checklist with every quote verified against the
+context:
 
-| Check | Holistic judge | Checklist judge |
+| Check | Holistic judge | Checklist, quotes verified |
 |---|---|---|
-| Second model on the same answers (kappa) | -0.14 | 0.36 |
-| Self-consistency, 3 passes at temperature 0.7 (kappa / share std) | — | 0.66 / 0.08 |
-| Planted errors, swapped contexts (detection) | score 1.53 → 0.40 | 0.14 |
-| Planted errors, context removed (detection) | — | 0.43 |
+| Second model on the same answers (kappa) | -0.14 | 0.34 |
+| Self-consistency, 3 passes at temperature 0.7 (kappa) | — | 0.40 |
+| Planted errors, swapped contexts (detection recall) | — | 0.50 |
+| Planted errors, context removed (detection recall) | — | 0.57 |
+| Quotes rejected as not found in the context | — | 6 % |
 
-The checklist judge is more stable than the holistic one, but it still calls 59 % of statements
-supported when there is no context at all. It is a measurement attempt, not a measuring
-instrument, so judge metrics are published as experimental and the headline number stays the
-verdict accuracy against gold labels. Next step: require a verbatim quote for every supported
-statement and verify it mechanically against the context, then add an anchored rubric.
+Quote verification tripled planted-error detection (0.14 to 0.50 on swapped contexts, 0.43 to 0.57
+with no context), but agreement is still far from the 0.6 target and the answer-level stability
+dropped. The remaining support with an empty context comes from statements about missing
+information, which are counted separately. The judge is a serious attempt, not yet a measuring
+instrument: judge metrics stay experimental, the headline number stays the verdict accuracy
+against gold labels. Next: exclude absence claims from the score and add an anchored rubric,
+then calibrate on 40-80 human labels.
 
 Reports: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
 [reports/judge-agreement.md](reports/judge-agreement.md),

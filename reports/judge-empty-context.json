@@ -2,8 +2,8 @@
   "run": "hybrid-20261129-111747",
   "judge": "openai/gpt-4o-mini",
   "examples": 14,
-  "clean_mean": 0.81,
-  "empty_mean": 0.593,
-  "detection_recall": 0.429,
-  "cost_rub": 0.9
+  "clean_mean": 0.643,
+  "empty_mean": 0.286,
+  "detection_recall": 0.571,
+  "cost_rub": 0.65
 }
