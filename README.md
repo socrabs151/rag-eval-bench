@@ -137,6 +137,46 @@ python scripts/run_ablation.py --data-dir datasets/scifact --out reports/scifact
 These are local reference numbers, not a leaderboard entry: BEIR reports nDCG@10 over full
 documents, while here chunking and latency depend on the machine.
 
+## Verdict quality and judge reliability
+
+SciFact ships gold SUPPORT / CONTRADICT / NOINFO labels, so answer quality can be measured
+without hand labelling. One hybrid run over all 300 claims, gpt-4o-mini as generator and judge:
+
+| Metric | Value |
+|---|---:|
+| Recall@5 | 0.703 |
+| MRR@10 | 0.599 |
+| Verdict accuracy | 0.723 |
+| Parsed verdicts | 300 / 300 |
+| Faithfulness (judge) | 0.83 |
+| Relevance (judge) | 0.93 |
+| Cost | 9.55 RUB, 31.8 RUB per 1 000 claims |
+| Latency | 2.8 s per claim |
+
+Confusion, gold rows against predicted columns:
+
+| gold \ predicted | SUPPORT | CONTRADICT | NOINFO |
+|---|---:|---:|---:|
+| SUPPORT | 84 | 9 | 31 |
+| CONTRADICT | 2 | 45 | 17 |
+| NOINFO | 12 | 12 | 88 |
+
+Two checks on the judge itself, because a judge number without a reliability check is a guess:
+
+- **Inter-judge.** The same 120 answers were re-judged with gpt-5-mini. Cohen's kappa is
+  -0.14 for faithfulness and 0.0 for relevance: the models use the scale differently, so judge
+  scores are published as experimental, not as a quality claim.
+- **Planted errors.** Answers stay, contexts are swapped for another example's contexts.
+  Faithfulness drops from 1.53 to 0.40 (paired bootstrap p < 0.0001, 70 % of examples drop), so
+  the judge does read the context rather than the fluency of the answer.
+
+Reports: [
+eports/scifact-verdicts.md](reports/scifact-verdicts.md),
+[
+eports/judge-agreement.md](reports/judge-agreement.md),
+[
+eports/perturbation.md](reports/perturbation.md).
+
 ## How the evaluation works
 
 For every question the runner retrieves `k` chunks, generates an answer and records:
@@ -170,10 +210,11 @@ After filing, put the issue URL into the `Upstream` column of the log.
 
 ## Roadmap
 
-1. LLM-as-a-judge with a human-labelled subset and Cohen's kappa calibration.
-2. Bootstrap confidence intervals and paired tests on per-example scores.
-3. Token-based chunking and a larger dense encoder, re-measured with the same ablation.
-4. A generator matrix (local 1.5B–7B and one hosted model) with token cost per 1 000 queries.
+1. A judge rubric with anchored examples, then a human-labelled subset to calibrate it;
+   the current inter-judge kappa shows the 0-2 scale is not yet shared between models.
+2. Token-based chunking and a larger dense encoder, re-measured with the same ablation.
+3. A generator matrix (local 1.5B–7B and one hosted model) with token cost per 1 000 claims.
+4. Tracing and per-stage cost for the generation pipeline.
 5. Corpus ingestion for a real document collection and dataset versioning.
 
 ## Notes

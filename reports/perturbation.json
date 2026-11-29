@@ -1,0 +1,11 @@
+{
+  "run": "hybrid-20261129-111747",
+  "judge": "openai/gpt-4o-mini",
+  "examples": 60,
+  "clean_mean": 1.533,
+  "corrupted_mean": 0.4,
+  "drop": 1.133,
+  "p_value": 0.0,
+  "share_dropped": 0.7,
+  "cost_rub": 1.622
+}

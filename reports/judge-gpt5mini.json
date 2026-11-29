@@ -1,0 +1,607 @@
+{
+  "run": "hybrid-20261129-111747",
+  "judge": "openai/gpt-5-mini",
+  "cost_rub": 17.9289,
+  "examples": {
+    "1": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "None of the provided passages mention 0-dimensional biomaterials or inductive properties, so the evidence is insufficient to support or refute the claim."
+    },
+    "3": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages discuss sequencing and rare vs common variants and give examples of rare effects, but they do not mention the 1,000 Genomes Project or show that rare variants have larger penetrance than comm"
+    },
+    "5": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Context reports 493 per million (~1/2028), effectively 1/2000, so the claim is supported; the answer's conclusion of 'not enough information' contradicts the provided data."
+    },
+    "13": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Neither passage reports the proportion of perinatal deaths attributable to low birth weight; they discuss birth weight and outcomes but do not provide a 5% attribution."
+    },
+    "36": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages state folate and B12 regulate homocysteine and report folate effects, but do not explicitly show that B12 deficiency raises homocysteine."
+    },
+    "42": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context shows homozygous alpha(+)-thalassaemia with increased microerythrocyte count is protective (reduced risk) against severe malarial anaemia, so the claim is contradicted."
+    },
+    "48": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passage [2] reports a prevalence of 493 per million, implying thousands of carriers in the UK; the answer's claim that no quantification is given is therefore partly unsupported."
+    },
+    "49": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] states ADAR1 forms a complex with Dicer and increases Dicer's pre-miRNA cleavage rate, implying Dicer (not ADAR1) performs the cleavage."
+    },
+    "50": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — source [1] states Aire is inducibly expressed in human and mouse tumor keratinocytes, i.e., in keratinocyte-derived skin tumors."
+    },
+    "51": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context [2] reports that ALDH1 expression in breast carcinomas correlated with poor prognosis (study of 577 cases), contradicting the claim of better outcomes."
+    },
+    "53": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Source [1] reports that ALDH1 expression detected by immunostaining correlated with poor prognosis in a series of 577 breast carcinomas."
+    },
+    "54": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Contradicted: passages show AMPK activation (e.g., metformin) inhibits/resolves lung fibrosis and suppresses inflammatory signaling; the original answer wrongly cited a non-existent [5]."
+    },
+    "56": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passage [1] reports ApoE4 iPSC-derived neurons have increased Aβ production and higher tau phosphorylation and display GABAergic neuron degeneration; conversion to ApoE3 rescued these phenotypes."
+    },
+    "57": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context reports ApoE4 increases Aβ and tau phosphorylation and causes GABAergic neuron degeneration (not a delay), so the claim is contradicted."
+    },
+    "70": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Multiple studies show gain-of-function PPM1D/Wip1 mutations or activity attenuate p53 activation and enhance suppression of p53, supporting that PPM1D activation suppresses p53."
+    },
+    "72": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Context [1] states ADMP is expressed dorsally in the Spemann organizer and is inhibited by Chordin, so a dorsal ADMP–Chordin activator–inhibitor pair is supported; the answer contradicts this."
+    },
+    "75": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages only mention UreA and a urea channel; they do not describe urease subunit composition or a polymeric UreA–UreB assembly, so the claim cannot be confirmed."
+    },
+    "94": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages mention control of lymphatic filariasis but give no information about specific treatments or drugs (e.g., albendazole), so the claim cannot be confirmed from the provided context."
+    },
+    "99": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe PGAM1 phosphorylation/structure but contain no data about alizarin or its hydrogen bonds to PGAM1 substrate-binding residues, so insufficient information."
+    },
+    "100": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Incorrect verdict: Context [1] explicitly states sequential labeling 'indicated that all HSCs segregate their chromosomes randomly.' The answer's CONTRADICT claim contradicts that passage."
+    },
+    "113": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Refuted — ONTARGET shows ramipril (ACE inhibitor) had similar major renal outcomes to telmisartan and the smallest eGFR decline; increased renal risk occurred with combination therapy, not ACEi alone."
+    },
+    "115": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context describes spore aerosolization and contamination but provides no information on disposal methods or how easily spores can be disposed; thus insufficient information."
+    },
+    "118": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passages [1] and [2] state antibiotics disrupt the gut microbiome and increase susceptibility to C. difficile, supporting the verdict; but the answer wrongly cites a non-existent [3]."
+    },
+    "124": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Supported by the systematic review [1] showing reduced TB incidence across CD4 strata (HRs 0.16, 0.34, 0.43); citing [2] as evidence for that point is unnecessary/misleading."
+    },
+    "127": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe EB1–p150Glued interactions and structural/mutational studies but do not mention arginine 90 (p150n), so there is insufficient information to assess its role."
+    },
+    "128": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "No passage directly compares arteriole and venule lumen diameters; only arterioles (~100 µm) are mentioned in passage 2, so there is insufficient data to decide."
+    },
+    "129": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "No context passages provided, so the answer's cited evidence and explanation are unsupported; the verdict is clear but not grounded in the given context."
+    },
+    "130": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "No context provided; the answer cites Eysenbach (not present), so the explanation is unsupported by the given context despite giving a clear verdict."
+    },
+    "132": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — passage [1] reports aspirin inhibits prostaglandin biosynthesis via acetylation of COX-2; PGE2 is a prostaglandin."
+    },
+    "133": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Passage [1] reports invadopodia/podosomes enriched in PtdIns(3,4)P2 and that Src expression stimulates podosome formation after PtdIns(3,4)P2 accumulation; the user's conclusion contradicts this."
+    },
+    "137": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Systematic review of RCTs found no improvement in self-reported visual problems from screening (pooled OR 1.04, 95% CI 0.89–1.22); authors conclude screening not justified."
+    },
+    "141": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — studies report that congruent visual (lip) and auditory speech enhance cortical entrainment/representation of the speech envelope and facilitate speech intelligibility."
+    },
+    "142": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Refuted — a randomized trial reported autologous MSC induction had significantly decreased risk of opportunistic infections versus anti-IL-2R antibody controls (HR 0.42; P=0.02)."
+    },
+    "143": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context [1] shows MSC-treated patients had significantly fewer opportunistic infections vs anti-IL-2R controls (HR 0.42, P=.02), but the answer mis-cited references ([2][3])."
+    },
+    "146": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] reports lower acute rejection at 6 months for autologous MSC groups (7.5% and 7.7%) versus anti-IL-2R controls (21.6%), concluding MSCs reduced acute rejection."
+    },
+    "148": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passage [1] explicitly reports chaperone-mediated autophagy (CMA) declines with age, supporting a decline in that autophagy type, but not proving all autophagy forms decline."
+    },
+    "163": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Meta-analysis found consistent postoperative decreases in depression prevalence (8–74%) and symptom severity (40–70%); moderate-quality evidence supports reduced depression after surgery."
+    },
+    "171": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] shows activated basophils promote T(H)2 differentiation and autoantibody production leading to lupus nephritis, contradicting the claim that basophils counteract SLE."
+    },
+    "179": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Partly supported: pooled data show a modest positive link for birth records (RR per 0.5 kg = 1.06), but results vary by data source and some associations were non-significant."
+    },
+    "180": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context shows suppressing TDP-43 mitochondrial localization prevents binding to ND3/ND6 and abolishes TDP-43-induced mitochondrial dysfunction and neuronal loss; thus the claim is contradicted."
+    },
+    "183": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe marrow-derived neurons and bone/adipocyte sources and general hematopoiesis but do not specifically document contribution to adult macrophage compartments."
+    },
+    "185": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context shows BRCA mutations affect risk [1] and lists established environmental/reproductive/behavioural risk factors [2], so breast cancer is not determined exclusively by genetics."
+    },
+    "198": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages state CCL19 binds CCRL2 and may be scavenged, but do not say CCL19 is absent from draining lymph nodes (dLNs); absence is not supported."
+    },
+    "208": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "The cited study found no convincing association between common CHEK2 haplotypes and breast cancer, but noted prior CHEK2 links and a rare 1100delC variant (OR 2.26), so support is partial."
+    },
+    "212": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe age-related DNA methylation and epigenetic clocks but contain no data or mention of caloric restriction (CR) or its association with methylation age."
+    },
+    "213": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "CONTRADICT is correct: passage [1] shows preoperative CRP ≥3 mg/L is associated with higher long-term mortality and longer hospital stay after CABG; the answer’s extra citation [3] isn’t in context."
+    },
+    "216": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] states CX3CR1 signaling promotes T(H)2 survival in inflamed lungs and CX3CR1-deficient T(H)2 cells have impaired survival, contradicting the claim that CX3CR1 impairs survival."
+    },
+    "217": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — context [1] states CX3CR1 signaling promoted T(H)2 survival in inflamed lungs; CX3CR1 blockade reduced airway inflammation and Bcl-2 rescued CX3CR1-deficient T(H)2 cells."
+    },
+    "218": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — Passage [1] reports CX3CR1 signaling promotes TH2 cell survival in inflamed lungs and is required for allergen-induced airway inflammation; blocking CX3CR1 reduces disease."
+    },
+    "219": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context shows CX3CR1 promotes T(H)2 survival and is required for airway inflammation, so it does not suppress airway inflammation."
+    },
+    "230": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] reports ALDH2 *2/*2 homozygotes have adverse symptoms when drinking alcohol and consequently drink considerably less than wild-type or heterozygotes."
+    },
+    "232": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages show high burden of trachoma in Southern Sudan but contain no data on cataract prevalence or its role in blindness, so the combined claim cannot be confirmed."
+    },
+    "233": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] demonstrates that chicken (a Galliform) somatic cells have an inherent sex identity and sexual differentiation is cell-autonomous, contradicting the claim."
+    },
+    "236": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passeriformes are not discussed in the provided passages; the evidence shows cell-autonomous sex identity in chickens only, so no conclusion for Passeriformes can be drawn."
+    },
+    "237": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe clpC operon regulation and stress responses and a separate sporulation gene screen, but none report that loss of clpC reduces sporulation efficiency."
+    },
+    "238": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe methionine restriction effects and separate miRNA studies, but none provide evidence that methionine restriction activates miRNAs, so the claim is unresolved."
+    },
+    "239": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Incorrect: context [3] shows cellular-level ATR loss causes visible age phenotypes (hair graying, alopecia, kyphosis), linking cellular aging to older appearance."
+    },
+    "248": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] reports that oral CDCA treatment in 12 healthy female subjects increased brown adipose tissue activity and whole-body energy expenditure."
+    },
+    "249": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] reports oral chenodeoxycholic acid (CDCA) increased brown adipose tissue activity and whole-body energy expenditure, directly contradicting the claim that it reduces energy expenditure."
+    },
+    "261": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passages show chronic exercise raises NO/NOx, cGMP and NOS expression and improves vasodilatory responses (supports claim), but the answer wrongly cites a non-existent [4], so one detail is unsupporte"
+    },
+    "268": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Supported: [2] shows cold induces sympathetic Ucp1 expression/thermogenesis (BAT activation); [1] shows prolonged cold promotes beige adipocyte recruitment. Claim conflates activation with recruitment"
+    },
+    "269": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages state cold exposure stimulates BAT Ucp1 expression and thermogenesis and promotes beige adipogenesis, so cold does not reduce BAT recruitment."
+    },
+    "274": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "The trial found no significant difference at 52 weeks (prolonged abstinence OR 1.39, P=.11; 7-day abstinence OR 1.40, P=.08), so the claim is contradicted."
+    },
+    "275": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Preclinical data show PI3K+MEK inhibition synergistically shrinks KRAS-mutant tumors (mouse and cell-line studies). One cited passage ([3]) does not report murine synergy, so detail is partly unsuppor"
+    },
+    "279": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passage [1] explicitly states the genome is 7489 bp, supporting the claim. The answer however cites a non-existent [4], so one citation/detail is unsupported."
+    },
+    "294": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe promoter chromatin and histonebiology in S. cerevisiae but provide no data on crossover hotspots or recombination within promoters, so claim cannot be judged."
+    },
+    "295": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Verdict (support) is correct but the cited source is wrong: source [1] shows DC-derived TNF-α drives ILC IL-17A and IL-7R controls ILCs, demonstrating DC–ILC crosstalk regulates intestinal homeostasis"
+    },
+    "298": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context (esp. [2],[1],[3]) supports MOMP-mediated cytochrome c release, so verdict is correct; but the answer cites a non-existent reference [5], so one detail is unsupported."
+    },
+    "300": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "None of the provided passages mention cytosolic IRE-binding proteins or DMT1 (or IRE binding to iron-uptake mRNAs); evidence is insufficient to support or refute the claim."
+    },
+    "303": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context shows MHM is differentially methylated and transcribed adjacent to DMRT1, but does not state DMRT1 is a sex-determining gene nor that MHM epigenetically regulates DMRT1."
+    },
+    "312": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context discusses de novo assembly challenges and tools but provides no direct comparison of contig specificity versus unassembled reads, so insufficient information to judge."
+    },
+    "314": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "APOBEC3G deaminates cytidine to uridine on viral minus-strand cDNA, producing G→A hypermutation in viral genomes, as described in passages [1] and [2]."
+    },
+    "324": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "The provided context mentions mTOR and G-CSF but does not mention Raptor or experiments deleting it; therefore there is insufficient information to conclude an effect on G-CSF."
+    },
+    "327": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] explicitly states that Treg-cell-specific deletion of integrin αvβ8 did not result in a spontaneous inflammatory phenotype, directly supporting the claim."
+    },
+    "338": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Randomized trial showed dexamethasone increased postoperative bleeding (0.5 mg/kg adjusted RR 6.80); the claim that it decreases bleeding is contradicted."
+    },
+    "343": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages report higher ischemic/mortality risk and platelet activation in diabetic ACS patients and effects of antiplatelet agents, but provide no data on short- or long-term bleeding risk."
+    },
+    "350": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — refs [1] and [2] show IF3 influences ribosomal conformation and undergoes changes to select and accommodate the initiator (fMet) tRNA, enabling discrimination from elongator tRNAs."
+    },
+    "354": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] reports Scribble depletion and mislocalization promote dysplasia, cooperate with oncogenes, and are sufficient for cell transformation and tumorigenesis, contradicting the claim."
+    },
+    "362": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe activated B-cell migration (inter/outer follicular niches, EBI2) but do not mention oxysterol accumulation or migration to paracortical areas; evidence is insufficient."
+    },
+    "380": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] shows memory CD4+ T cells enhance lung innate inflammatory cytokine/chemokine production and this leads to early control of influenza virus."
+    },
+    "384": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Unsupported: context discusses pneumococcal (infectious) burden and socioeconomic risk behaviours, not NCD burden; the answer cites a non-existent source [3]."
+    },
+    "385": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passage [1] supports the claim (EMAs can reverse immunosuppression and enhance antigen presentation and T-cell function). The answer incorrectly cites a non-existent source [4]."
+    },
+    "386": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context [1] explicitly states: \"Most errors occurred when giving bolus doses or making up drugs that required multiple step preparation,\" directly supporting the claim."
+    },
+    "388": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages discuss bacterial ethanol stress responses but do not mention IBP or its expression; therefore the provided context is insufficient to support or refute the claim."
+    },
+    "399": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "A large cohort study reported higher PM2.5 exposure was associated with greater odds of high anxiety symptoms (e.g., OR 1.12 per 10 μg/m3), supporting the claim."
+    },
+    "410": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Contradicted — passage [1] shows febrile seizures cause long‑lasting increases in neuronal excitability, and [2] links innate immune responses to lowered seizure threshold and epileptogenesis."
+    },
+    "411": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages report lasting changes in neuronal excitability and synaptic transmission after febrile seizures but do not directly show they reduce the threshold for developing epilepsy."
+    },
+    "415": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passages show APOE4 raises Alzheimer/dementia risk generally, but they do not provide evidence that female carriers specifically have increased risk compared with males."
+    },
+    "421": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages cover tumor biology, inflammation, signaling, and therapeutics but give no data or discussion about molecular flexibility or steric hindrance in the tumor microenvironment."
+    },
+    "431": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages describe ROS roles in cell death but do not mention FoxO3a or provide evidence that ROS mediates FoxO3a activation in neuronal death, so evidence is insufficient."
+    },
+    "436": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] states excess (free) histones are degraded in a Rad53-dependent manner when DNA replication slows or stops, not specifically after replication has completed."
+    },
+    "437": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Refuted: multiple mouse models exist (NRAS/BCL2 two-step model and Rps14-haploinsufficiency mice) that demonstrate functional consequences of MDS genomic alterations."
+    },
+    "439": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context describes PCP/AP polarity in zebrafish (Vangl2 effects) but provides no data on Pk (Prickle) or its anterior-membrane localization in neuroectoderm cells during neurulation."
+    },
+    "440": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages discuss PCP in neurulation but contain no data on Prickle (Pk) localization to the anterior membrane of notochord cells in zebrafish; insufficient information to judge."
+    },
+    "443": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passage [1] reports Gata3-null mice have fewer LT-HSCs and reduced cell-cycle entry, supporting the claim; the answer's citation of [2] and [4] is unsupported by the provided context."
+    },
+    "452": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Source [4] reports gene expression varies by tissue and life stage, implying cells with the same genome can show different expression levels, so the claim is contradicted."
+    },
+    "475": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Partly supported: passage [3] states glycolysis is the main energy source for phagocytosis, supporting its primary metabolic role in cells; but the answer wrongly cites a nonexistent [5]."
+    },
+    "478": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages report golli-deficient T cells have enhanced Ca2+ entry and are hyperproliferative, but provide no direct evidence that increased cytosolic Ca2+ drives them to an anergic phenotype."
+    },
+    "491": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages mention HNF4A as a MODY gene and discuss macrosomia and neonatal hyperinsulinaemic hypoglycaemia, but provide no data on diabetes onset by age 14."
+    },
+    "501": {
+      "faithfulness": 0,
+      "relevance": 2,
+      "reason": "Incorrect verdict: passage [2] explicitly states evidence was lacking that headaches (with or without brain lesions) were associated with cognitive impairment, so the claim is supported; the answer mi"
+    },
+    "502": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passages don't discuss crowded delivery centers; [2] shows interpersonal (husband) support increases use of professional care. No evidence here that improving structural/logistical/interpersonal eleme"
+    },
+    "507": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Supported: Passage [3] shows helminth infection induces IL-4Rα-mediated alternative macrophage activation and raises lung M. tuberculosis burden; the answer is correct but mis-cites [4] instead of [3]"
+    },
+    "508": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "CONTRADICT is not supported: passages don’t state HSC purification reaches 50%, only that 30 cells rescue 50% of mice; the explanation is partly supported but not a true contradiction."
+    },
+    "513": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context shows low fitness is linked to higher CVD mortality and higher fitness to lower risk, so the claim is refuted. The answer cites a non-existent [3], so one detail is unsupported."
+    },
+    "514": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context [2] reports adequate vitamin D (≥18 ng/mL) makes high calcium (>800 mg/d) unnecessary, so the assistant's 'not enough' overlooks evidence. Partly faithful; verdict given."
+    },
+    "516": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Passages show elevated CRP/inflammatory biomarkers are associated with increased risk of COPD exacerbations (passage [1]), so the claim that high CRP reduces risk is contradicted."
+    },
+    "517": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "The provided context contains no information on copeptin or its link to diabetes, so there is insufficient evidence to support or refute the claim."
+    },
+    "521": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] explicitly states a single baseline Elecsys high-sensitivity troponin T measurement may not be appropriate for patients presenting less than three hours after symptom onset."
+    },
+    "525": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Partly supported: passage [1] shows specific histone demethylases (e.g. LSD1) are required for ligand-dependent activation, but the reply mis-cited [2] and 'transient decrease' isn't explicitly stated"
+    },
+    "527": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Deletion of Sbds in osteoprogenitors causes bone marrow dysfunction and myelodysplasia, and mesenchymal Sbds perturbation induces mitochondrial dysfunction and oxidative stress—contradicting preventio"
+    },
+    "528": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Context states IgG from HAM/TSP patients recognizes hnRNP-A1 and these antibodies cross-react with HTLV-1 Tax; however, the context does not specify an \"immunodominant epitope.\""
+    },
+    "532": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Refuted — [1] reports higher plasma fibrinogen is associated with graft occlusion and lower one‑year patency (90% patency below median vs 57% above), so hyperfibrinogenemia increases thrombosis."
+    },
+    "533": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Supported — study [1] found fibrinogen above the median was associated with much lower one‑year patency (57% vs 90%, p<0.0002) and was the strongest predictor of graft occlusion."
+    },
+    "535": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context does not report prevalence of hypertension in type 1 diabetes; it only links hypertension to complications in type 2 and discusses vascular complications generally."
+    },
+    "536": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Study shows activation of orexin/hypocretin neurons is necessary for a panic-prone state in a rat model; silencing Hcrt or using ORX1 antagonists blocks panic responses."
+    },
+    "539": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Context reports a cohort of older type 2 diabetes patients where severe hypoglycemic episodes were associated with increased adjusted hazard ratios for dementia (graded dose‑response), supporting the "
+    },
+    "540": {
+      "faithfulness": 1,
+      "relevance": 2,
+      "reason": "Verdict correct (support). But the answer misattributes evidence: passage [3] (PVH/Sim1 neurons) supports hypothalamic glutamate's role; citing [4] (brainstem DRN) is incorrect."
+    },
+    "544": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "The provided passages do not mention IFIT1 or its mechanism (sequestration of mis-capped viral RNAs), so the claim cannot be supported or refuted from this context."
+    },
+    "549": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Passage [1] explicitly identifies Irg1 as one of three interferon-stimulated genes that mediated antiviral effects against different neurotropic viruses in neuronal subtypes."
+    },
+    "551": {
+      "faithfulness": 2,
+      "relevance": 2,
+      "reason": "Refuted — passage [1] shows phosphorylation of TCRζ ITAMs by Lck is required for dissociation of the cytoplasmic tail (enabling signaling); no context supports phosphorylation preventing signal transf"
+    }
+  }
+}

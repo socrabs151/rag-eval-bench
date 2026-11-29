@@ -1,0 +1,25 @@
+{
+  "run": "hybrid-20261129-111747",
+  "dataset": "scifact",
+  "questions": 300,
+  "labelled": 300,
+  "parsed": 300,
+  "accuracy": 0.723,
+  "confusion": {
+    "SUPPORT": {
+      "SUPPORT": 84,
+      "CONTRADICT": 9,
+      "NOINFO": 31
+    },
+    "CONTRADICT": {
+      "SUPPORT": 2,
+      "CONTRADICT": 45,
+      "NOINFO": 17
+    },
+    "NOINFO": {
+      "SUPPORT": 12,
+      "CONTRADICT": 12,
+      "NOINFO": 88
+    }
+  }
+}
