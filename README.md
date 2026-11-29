@@ -7,10 +7,13 @@
 A reproducible bench for retrieval-augmented generation: retrieval ablations, answer quality,
 and a ready-made interface for runs, evals and datasets.
 
-**Status: working, pre-judge.** BM25, dense and hybrid retrieval plus cross-encoder reranking run
-on the bundled demo corpus and on SciFact; the extractive baseline and Ollama generation are
-wired; retrieval metrics, reranking and the run store are covered by tests and CI. LLM-as-a-judge
-and statistical tests are the next milestones (see [Roadmap](#roadmap)).
+**Status: working prototype with a measured baseline.** BM25, dense and hybrid retrieval plus
+cross-encoder reranking run on the bundled demo corpus and on SciFact; verdicts are scored against
+the published gold labels (accuracy 0.723 on 300 claims, 31.8 RUB per 1 000); cost, latency and
+judge reliability are measured and reported. The judge itself is still experimental, see
+[Judge reliability](#verdict-quality-and-judge-reliability).
+
+![frontedge UI: runs on SciFact](assets/frontedge.png)
 
 ## Why
 
