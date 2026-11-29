@@ -51,6 +51,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="chat model used as an LLM judge, for example openai/gpt-4o-mini",
     )
     run_parser.add_argument(
+        "--judge-mode",
+        default="holistic",
+        choices=["holistic", "checklist"],
+        help="holistic 0-2 judge or sentence-level checklist",
+    )
+    run_parser.add_argument(
         "--limit",
         type=int,
         help="evaluate only the first N questions (deterministic subset)",
@@ -138,6 +144,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             candidates=args.candidates,
             dense_model=args.dense_model,
             judge=args.judge,
+            judge_mode=args.judge_mode,
             limit=args.limit,
         )
     except LLMError as error:

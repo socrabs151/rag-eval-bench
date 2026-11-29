@@ -37,6 +37,7 @@ class ExperimentConfig(Schema):
     candidates: int = 0
     dense_model: str | None = None
     judge_model: str | None = None
+    judge_mode: str | None = None
     limit: int | None = None
 
 
@@ -52,6 +53,7 @@ class ExampleRecord(Schema):
     judge_reason: str | None = None
     verdict: str | None = None
     reference_label: str | None = None
+    checklist: float | None = None
     latency_ms: int
 
 

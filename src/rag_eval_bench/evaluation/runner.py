@@ -8,6 +8,7 @@ from statistics import mean
 
 from ..chunking import Chunk, chunk_documents
 from ..evaluation.judge import MAX_SCORE, LLMJudge
+from ..evaluation.judge_checklist import ChecklistJudge, ChecklistJudgment
 from ..generation.base import Generator
 from ..generation.llm import LLMGenerator
 from ..generation.mock import ExtractiveGenerator
@@ -52,12 +53,20 @@ def build_generator(
 
 
 def build_judge(
-    name: str | None, client: ChatModel | None = None, *, task: str = "qa"
-) -> LLMJudge | None:
+    name: str | None,
+    client: ChatModel | None = None,
+    *,
+    task: str = "qa",
+    mode: str = "holistic",
+) -> LLMJudge | ChecklistJudge | None:
     if name is None or name == "none":
         return None
     if client is None:
         raise ValueError("the judge needs an API client")
+    if mode == "checklist":
+        return ChecklistJudge(name, client)
+    if mode != "holistic":
+        raise ValueError(f"unknown judge mode: {mode}")
     return LLMJudge(name, client, task=task)
 
 
@@ -86,6 +95,7 @@ def run_experiment(
     candidates: int = 20,
     dense_model: str | None = None,
     judge: str | None = None,
+    judge_mode: str = "holistic",
     limit: int | None = None,
     client: ChatModel | None = None,
 ) -> RunRecord:
@@ -113,7 +123,7 @@ def run_experiment(
     chunks = chunk_documents(store.corpus, size=chunk_size, overlap=chunk_overlap)
     retriever_impl = build_retriever(retriever, chunks, dense_model=dense_model)
     generator_impl = build_generator(generator, model, client, task=task)
-    judge_impl = build_judge(judge, client, task=task)
+    judge_impl = build_judge(judge, client, task=task, mode=judge_mode)
     indexed_at = datetime.now(UTC)
 
     examples: list[ExampleRecord] = []
@@ -126,6 +136,7 @@ def run_experiment(
     rerank_times: list[int] = []
     faithfulness_values: list[float] = []
     relevance_values: list[float] = []
+    checklist_values: list[float] = []
     verdict_hits: list[float] = []
     verdict_parsed: list[float] = []
     costs: list[float] = []
@@ -152,13 +163,18 @@ def run_experiment(
 
         faithfulness: float | None = None
         relevance: float | None = None
+        checklist: float | None = None
         if judge_impl is not None:
             judgment = judge_impl.judge(question.question, generation.text, hits)
             costs.append(judgment.cost_rub)
-            faithfulness = judgment.faithfulness / MAX_SCORE
-            relevance = judgment.relevance / MAX_SCORE
-            faithfulness_values.append(faithfulness)
-            relevance_values.append(relevance)
+            if isinstance(judgment, ChecklistJudgment):
+                checklist = judgment.share
+                checklist_values.append(checklist)
+            else:
+                faithfulness = judgment.faithfulness / MAX_SCORE
+                relevance = judgment.relevance / MAX_SCORE
+                faithfulness_values.append(faithfulness)
+                relevance_values.append(relevance)
 
         verdict = parse_verdict(generation.text)
         if question.reference_label:
@@ -187,7 +203,10 @@ def run_experiment(
                 f1=round(f1, 3),
                 faithfulness=round(faithfulness, 3) if faithfulness is not None else None,
                 relevance=round(relevance, 3) if relevance is not None else None,
-                judge_reason=judgment.reason if judge_impl is not None else None,
+                judge_reason=(
+                    getattr(judgment, "reason", None) if judge_impl is not None else None
+                ),
+                checklist=checklist,
                 verdict=verdict,
                 reference_label=question.reference_label,
                 latency_ms=latency,
@@ -227,6 +246,7 @@ def run_experiment(
             candidates=candidates if reranker_impl is not None else 0,
             dense_model=dense_model,
             judge_model=judge if judge_impl is not None else None,
+            judge_mode=judge_mode if judge_impl is not None else None,
             limit=limit,
         ),
         metrics={
@@ -237,6 +257,11 @@ def run_experiment(
                 {"faithfulness": round(mean(faithfulness_values), 3)} if faithfulness_values else {}
             ),
             **({"judge_relevance": round(mean(relevance_values), 3)} if relevance_values else {}),
+            **(
+                {"faithfulness_checklist": round(mean(checklist_values), 3)}
+                if checklist_values
+                else {}
+            ),
             **(
                 {
                     "verdict_accuracy": round(mean(verdict_hits), 3),
