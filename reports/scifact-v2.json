@@ -1,0 +1,1830 @@
+{
+  "run": "hybrid-20261130-171421",
+  "metrics": {
+    "recall_at_5": 0.713,
+    "mrr_at_5": 0.604,
+    "faithfulness_checklist": 0.701,
+    "verdict_accuracy": 0.723,
+    "verdict_parsed": 1.0,
+    "retrieval_ms": 173.0,
+    "latency_ms": 3118.0,
+    "cost_rub": 10.4976,
+    "cost_per_1k_rub": 34.99
+  },
+  "config": {
+    "retriever": "hybrid",
+    "k": 5,
+    "reranker": null,
+    "generator": "openai/gpt-4o-mini",
+    "prompt": "v1",
+    "chunk_size": 400,
+    "chunk_overlap": 50,
+    "candidates": 0,
+    "dense_model": null,
+    "judge_model": "openai/gpt-4o-mini",
+    "judge_mode": "checklist",
+    "limit": null
+  },
+  "examples": [
+    {
+      "id": "1",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "3",
+      "checklist": 1.0,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "5",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "13",
+      "checklist": 0.0,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "36",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "42",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "48",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "49",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "50",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "51",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "53",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "54",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "56",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "57",
+      "checklist": 0.75,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "70",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "72",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "75",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "94",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "99",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "100",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "113",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "115",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "118",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "124",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "127",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "128",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "129",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "130",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "132",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "133",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "137",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "141",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "142",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "143",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "146",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "148",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "163",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "171",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "179",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "180",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "183",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "185",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "198",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "208",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "212",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "213",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "216",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "217",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "218",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "219",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "230",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "232",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "233",
+      "checklist": 0.6666666666666666,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "236",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "237",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "238",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "239",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "248",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "249",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "261",
+      "checklist": 0.6666666666666666,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "268",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "269",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "274",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "275",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "279",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "294",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "295",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "298",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "300",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "303",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "312",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "314",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "324",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "327",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "338",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "343",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "350",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "354",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "362",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "380",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "384",
+      "checklist": 0.5,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "385",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "386",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "388",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "399",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "410",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "411",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "415",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "421",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "431",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "436",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "437",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "439",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "440",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "443",
+      "checklist": 0.75,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "452",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "475",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "478",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "491",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "501",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "502",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "507",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "508",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "513",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "514",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "516",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "517",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "521",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "525",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "527",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "528",
+      "checklist": 0.5,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "532",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "533",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "535",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "536",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "539",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "540",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "544",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "549",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "551",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "552",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "554",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "560",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "569",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "575",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "577",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "578",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "587",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "589",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "593",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "597",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "598",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "613",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "619",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "623",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "628",
+      "checklist": 1.0,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "636",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "637",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "641",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "644",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "649",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "659",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "660",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "674",
+      "checklist": 0.5,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "684",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "690",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "691",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "692",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "693",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "700",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "702",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "715",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "716",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "718",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "721",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "723",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "727",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "728",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "729",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "742",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "743",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "744",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "756",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "759",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "768",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "770",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "775",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "781",
+      "checklist": 0.3333333333333333,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "783",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "784",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "785",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "793",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "800",
+      "checklist": 0.0,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "805",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "808",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "811",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "814",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "820",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "821",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "823",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "830",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "831",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "832",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "834",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "837",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "839",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "845",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "847",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "852",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "859",
+      "checklist": 0.6666666666666666,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "870",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "873",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "879",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "880",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "882",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "887",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "903",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "904",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "907",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "911",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "913",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "914",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "921",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "922",
+      "checklist": 0.5,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "936",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "956",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "957",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "960",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "967",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "971",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "975",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "982",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "985",
+      "checklist": 1.0,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "993",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1012",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1014",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1019",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1020",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1021",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1024",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1029",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1041",
+      "checklist": 1.0,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1049",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1062",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1086",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1088",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1089",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1099",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1100",
+      "checklist": null,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1104",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1107",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1110",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1121",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1130",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1132",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1137",
+      "checklist": 0.5,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1140",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1144",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1146",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1150",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1163",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1175",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1179",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1180",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1185",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1187",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1191",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1194",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1196",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1197",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1199",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1200",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1202",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1204",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1207",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1213",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1216",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1221",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1225",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1226",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1232",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1241",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1245",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1259",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1262",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1266",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1270",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1271",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1272",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1273",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1274",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1278",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1279",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1280",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1281",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1282",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1290",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1292",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1298",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1303",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1316",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1319",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1320",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1332",
+      "checklist": 1.0,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1335",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1336",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1337",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1339",
+      "checklist": 0.6666666666666666,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1344",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1352",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1359",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1362",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1363",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    },
+    {
+      "id": "1368",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1370",
+      "checklist": 0.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1379",
+      "checklist": 1.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1382",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "CONTRADICT"
+    },
+    {
+      "id": "1385",
+      "checklist": 1.0,
+      "verdict": "CONTRADICT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1389",
+      "checklist": 0.0,
+      "verdict": "SUPPORT",
+      "reference_label": "SUPPORT"
+    },
+    {
+      "id": "1395",
+      "checklist": null,
+      "verdict": "NOINFO",
+      "reference_label": "NOINFO"
+    }
+  ]
+}

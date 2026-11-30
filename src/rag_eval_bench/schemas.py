@@ -54,6 +54,8 @@ class ExampleRecord(Schema):
     verdict: str | None = None
     reference_label: str | None = None
     checklist: float | None = None
+    invalid_quotes: int | None = None
+    absence_claims: int | None = None
     latency_ms: int
 
 

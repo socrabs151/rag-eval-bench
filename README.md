@@ -188,6 +188,11 @@ accuracy 0.76, and the judge stops inflating. It becomes a measuring instrument 
 reaches 0.6 on at least 100 labels, with an anchored rubric; until then judge metrics stay
 experimental.
 
+Full v2 run on all 300 claims (hybrid, gpt-4o-mini, checklist judge): faithfulness share
+**0.701**, verdict accuracy 0.723, cost 10.50 RUB (34.99 per 1 000), 3.1 s per claim.
+The share is not comparable with the holistic 0.83 above: different unit and denominator.
+Report: [reports/scifact-v2.md](reports/scifact-v2.md).
+
 Reports: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
 [reports/judge-agreement.md](reports/judge-agreement.md),
 [reports/judge-reliability.md](reports/judge-reliability.md),

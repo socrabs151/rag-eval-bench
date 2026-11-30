@@ -190,6 +190,11 @@ python scripts/run_ablation.py --data-dir datasets/scifact --out reports/scifact
 и судья перестаёт завышать. Измерительным прибором он станет при kappa 0.6 на минимум
 100 метках и якорной рубрике; до тех пор оценки судьи экспериментальные.
 
+Полный прогон v2 на всех 300 утверждениях (hybrid, gpt-4o-mini, чеклист-судья): доля
+поддержанных **0.701**, точность вердикта 0.723, стоимость 10.50 ₽ (34.99 на 1 000), 3.1 с
+на утверждение. Доля не сравнима с целостной 0.83 выше: другая единица и знаменатель.
+Отчёт: [reports/scifact-v2.md](reports/scifact-v2.md).
+
 Отчёты: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
 [reports/judge-agreement.md](reports/judge-agreement.md),
 [reports/judge-reliability.md](reports/judge-reliability.md),

@@ -208,6 +208,8 @@ def run_experiment(
                     getattr(judgment, "reason", None) if judge_impl is not None else None
                 ),
                 checklist=checklist,
+                invalid_quotes=getattr(judgment, "invalid_quotes", None) if judge_impl else None,
+                absence_claims=getattr(judgment, "absence_claims", None) if judge_impl else None,
                 verdict=verdict,
                 reference_label=question.reference_label,
                 latency_ms=latency,
