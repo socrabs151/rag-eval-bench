@@ -10,10 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from rag_eval_bench.evaluation.agreement import agreement
+from rag_eval_bench.evaluation.agreement import agreement  # noqa: E402
 
 
-def load(human_path: Path, judge_path: Path) -> tuple[list[int], list[int], list[int], list[int], int]:
+def load(
+    human_path: Path, judge_path: Path
+) -> tuple[list[int], list[int], list[int], list[int], int]:
     human = json.loads(human_path.read_text(encoding="utf-8"))["answers"]
     judge = json.loads(judge_path.read_text(encoding="utf-8"))
     raw_human: list[int] = []
@@ -64,7 +66,10 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "n": raw_report.n,
                 "raw": {"kappa": raw_report.kappa, "accuracy": raw_report.accuracy},
-                "without_absence": {"kappa": strict_report.kappa, "accuracy": strict_report.accuracy},
+                "without_absence": {
+                    "kappa": strict_report.kappa,
+                    "accuracy": strict_report.accuracy,
+                },
                 "absence_markers": absence,
             },
             ensure_ascii=False,
