@@ -361,7 +361,7 @@ def build_run(spec: dict) -> dict:
         "config": spec["config"],
         "metrics": {
             "recall_at_5": round(mean(recall_values), 3),
-            "mrr_at_10": round(mean(rr_values), 3),
+            "mrr_at_5": round(mean(rr_values), 3),
             "f1": round(mean(f1_values), 3),
             "faithfulness": spec["faithfulness"],
             "latency_ms": round(mean(spec["latencies"])),
@@ -374,7 +374,7 @@ def build_run(spec: dict) -> dict:
                 {"step": step, "value": value}
                 for step, value in enumerate(_cumulative(recall_values))
             ],
-            "mrr_at_10": [
+            "mrr_at_5": [
                 {"step": step, "value": value} for step, value in enumerate(_cumulative(rr_values))
             ],
             "latency_ms": [
@@ -497,7 +497,7 @@ def main() -> None:
         print(
             f"{record['id']}: f1={record['metrics']['f1']:.3f} "
             f"recall@5={record['metrics']['recall_at_5']:.3f} "
-            f"mrr@10={record['metrics']['mrr_at_10']:.3f}"
+            f"mrr@5={record['metrics']['mrr_at_10']:.3f}"
         )
 
 
