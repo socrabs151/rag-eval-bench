@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Sequence
 
 from ..chunking import Chunk
 from .base import RetrievedChunk
+
+_MODELS: dict[str, object] = {}
+_VECTORS: dict[tuple[str, str], object] = {}
 
 
 class DenseRetriever:
@@ -23,13 +27,21 @@ class DenseRetriever:
                 "Dense retrieval needs the optional dependency: pip install -e '.[retrieval]'"
             ) from error
         self._chunks = list(chunks)
-        self._model = SentenceTransformer(model_name)
-        self._vectors = self._model.encode(
-            [f"passage: {chunk.text}" for chunk in self._chunks],
-            batch_size=batch_size,
-            normalize_embeddings=True,
-            show_progress_bar=False,
-        )
+        self._model = _MODELS.get(model_name)
+        if self._model is None:
+            self._model = SentenceTransformer(model_name)
+            _MODELS[model_name] = self._model
+        key = (model_name, _corpus_key(self._chunks))
+        cached = _VECTORS.get(key)
+        if cached is None:
+            cached = self._model.encode(
+                [f"passage: {chunk.text}" for chunk in self._chunks],
+                batch_size=batch_size,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+            _VECTORS[key] = cached
+        self._vectors = cached
 
     def search(self, query: str, k: int) -> list[RetrievedChunk]:
         vector = self._model.encode([f"query: {query}"], normalize_embeddings=True)[0]
@@ -38,3 +50,13 @@ class DenseRetriever:
         return [
             RetrievedChunk(chunk=self._chunks[index], score=float(scores[index])) for index in order
         ]
+
+
+def _corpus_key(chunks: list[Chunk]) -> str:
+    digest = hashlib.sha256()
+    for chunk in chunks:
+        digest.update(chunk.id.encode("utf-8"))
+        digest.update(b"\x00")
+        digest.update(chunk.text.encode("utf-8"))
+        digest.update(b"\x00")
+    return digest.hexdigest()
