@@ -318,7 +318,6 @@ def run_experiment(
     target = runs_dir / f"{run_id}.json"
     target.write_text(record.model_dump_json(indent=2), encoding="utf-8")
     return record
-    return record
 
 
 def _git_sha() -> str:

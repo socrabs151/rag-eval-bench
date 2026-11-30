@@ -8,7 +8,7 @@ run_columns = [
     "startedAt",
     "durationMs",
     "recall_at_5",
-    "mrr_at_10",
+    "mrr_at_5",
     "f1",
     "faithfulness",
     "latency_ms",
@@ -24,7 +24,7 @@ direction = "maximize"
 digits = 3
 
 [[metrics]]
-id = "mrr_at_10"
+id = "mrr_at_5"
 label = "MRR@10"
 direction = "maximize"
 digits = 3
