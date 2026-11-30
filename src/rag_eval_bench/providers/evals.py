@@ -47,10 +47,17 @@ class EvalsProvider:
 
         comparison_rows = {row.id: row for row in comparison.examples}
         examples: list[frontedge.ExampleResult] = []
+        reference_scores: list[float] = []
+        comparison_scores: list[float] = []
         for row in reference.examples:
             other = comparison_rows.get(row.id)
             if other is None:
                 continue
+            mine = getattr(row, definition.metric_key)
+            theirs = getattr(other, definition.metric_key)
+            if mine is not None and theirs is not None:
+                reference_scores.append(float(mine))
+                comparison_scores.append(float(theirs))
             examples.append(
                 frontedge.ExampleResult(
                     id=row.id,
@@ -59,8 +66,8 @@ class EvalsProvider:
                     expected=row.expected,
                     reference_output=row.answer,
                     comparison_output=other.answer,
-                    reference_score=getattr(row, definition.metric_key),
-                    comparison_score=getattr(other, definition.metric_key),
+                    reference_score=mine,
+                    comparison_score=theirs,
                     changed=row.answer != other.answer,
                 )
             )
@@ -78,11 +85,7 @@ class EvalsProvider:
             reference_name=reference.name,
             comparison_name=comparison.name,
             examples=examples,
-            reference_aggregate=round(
-                mean(getattr(row, definition.metric_key) for row in reference.examples), 3
-            ),
-            comparison_aggregate=round(
-                mean(getattr(row, definition.metric_key) for row in comparison.examples), 3
-            ),
+            reference_aggregate=round(mean(reference_scores), 3) if reference_scores else 0.0,
+            comparison_aggregate=(round(mean(comparison_scores), 3) if comparison_scores else 0.0),
             changed=sum(1 for example in examples if example.changed),
         )

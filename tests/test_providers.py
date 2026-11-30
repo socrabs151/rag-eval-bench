@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 
+import pytest
 from frontedge.models import ExamplesQuery, RunsQuery
 
 from rag_eval_bench.providers import DatasetsProvider, EvalsProvider, RunsProvider
@@ -75,3 +76,30 @@ def test_datasets_provider_serves_metadata_and_examples() -> None:
     )
     assert page.total == 8
     assert len(page.items) == 4
+
+
+def test_compare_evals_aggregates_over_shared_examples(tmp_path) -> None:
+    import asyncio
+
+    from rag_eval_bench.evaluation.runner import run_experiment
+    from rag_eval_bench.providers.evals import EvalsProvider
+    from rag_eval_bench.storage import Store
+
+    root = Path(__file__).resolve().parents[1]
+    artifact_dir = tmp_path / "artifacts"
+    base = Store(root / "data")
+    long_run = run_experiment(store=base, artifacts_dir=artifact_dir, k=3, limit=3)
+    short_run = run_experiment(store=base, artifacts_dir=artifact_dir, k=3, limit=2)
+
+    store = Store(root / "data", artifact_dir)
+    provider = EvalsProvider(store)
+    definition = store.evals[0]
+
+    result = asyncio.run(provider.compare_evals(None, definition.id, long_run.id, short_run.id))
+
+    shared = [
+        row for row in long_run.examples if any(other.id == row.id for other in short_run.examples)
+    ]
+    expected = sum(getattr(row, definition.metric_key) for row in shared) / len(shared)
+    assert result is not None
+    assert result.reference_aggregate == pytest.approx(round(expected, 3))
