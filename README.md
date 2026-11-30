@@ -226,7 +226,7 @@ annotation pass, the runner writes `0.0` until a judge is connected.
 ## Frontedge feedback
 
 Findings about the dependency are logged in
-[`docs/frontedge-feedback.md`](docs/frontedge-feedback.md): each entry has a minimal reproduction,
+a local findings log (not published): each entry has a minimal reproduction,
 a workaround and a proposed change. To file one upstream:
 
 ```powershell
