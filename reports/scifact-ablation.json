@@ -18,7 +18,14 @@
       },
       "p50_ms": 138.0,
       "p95_ms": 202,
-      "questions": 300
+      "questions": 300,
+      "environment": {
+        "platform": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.0",
+        "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "cpu_count": "16",
+        "torch": "2.14.0+cpu"
+      }
     },
     {
       "label": "Dense (bi-encoder)",
@@ -36,7 +43,14 @@
       },
       "p50_ms": 21.0,
       "p95_ms": 25,
-      "questions": 300
+      "questions": 300,
+      "environment": {
+        "platform": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.0",
+        "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "cpu_count": "16",
+        "torch": "2.14.0+cpu"
+      }
     },
     {
       "label": "Hybrid (RRF)",
@@ -54,7 +68,14 @@
       },
       "p50_ms": 229.5,
       "p95_ms": 406,
-      "questions": 300
+      "questions": 300,
+      "environment": {
+        "platform": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.0",
+        "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "cpu_count": "16",
+        "torch": "2.14.0+cpu"
+      }
     },
     {
       "label": "Hybrid + cross-encoder",
@@ -73,7 +94,21 @@
       },
       "p50_ms": 504.0,
       "p95_ms": 711,
-      "questions": 300
+      "questions": 300,
+      "environment": {
+        "platform": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.0",
+        "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "cpu_count": "16",
+        "torch": "2.14.0+cpu"
+      }
     }
-  ]
+  ],
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": "16",
+    "torch": "2.14.0+cpu"
+  }
 }
