@@ -52,7 +52,8 @@ def main(argv: list[str] | None = None) -> int:
         "| Variant | n | kappa | accuracy |",
         "|---|---:|---:|---:|",
         f"| Judge as produced | {raw_report.n} | {raw_report.kappa} | {raw_report.accuracy} |",
-        f"| Absence claims excluded | {strict_report.n} | {strict_report.kappa} | {strict_report.accuracy} |",
+        f"| Absence claims excluded | {strict_report.n} | {strict_report.kappa} | "
+        f"{strict_report.accuracy} |",
         "",
         f"Absence markers among positive judgements: {absence}.",
         "",
