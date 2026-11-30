@@ -38,6 +38,8 @@ class ExperimentConfig(Schema):
     dense_model: str | None = None
     judge_model: str | None = None
     judge_mode: str | None = None
+    judge_version: str | None = None
+    seed: int | None = None
     limit: int | None = None
 
 

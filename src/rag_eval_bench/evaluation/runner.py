@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -229,6 +230,7 @@ def run_experiment(
         name=name or f"{retriever}-k{k}-{generator}",
         status="succeeded",
         dataset=questions[0].dataset,
+        git_sha=_git_sha(),
         tags=[
             retriever,
             generator,
@@ -250,6 +252,12 @@ def run_experiment(
             dense_model=dense_model,
             judge_model=judge if judge_impl is not None else None,
             judge_mode=judge_mode if judge_impl is not None else None,
+            judge_version=(
+                "checklist-v2"
+                if judge_impl is not None and judge_mode == "checklist"
+                else ("holistic-v1" if judge_impl is not None else None)
+            ),
+            seed=0,
             limit=limit,
         ),
         metrics={
@@ -307,8 +315,22 @@ def run_experiment(
 
     runs_dir = Path(artifacts_dir) / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
-    (runs_dir / f"{run_id}.json").write_text(record.model_dump_json(indent=2), encoding="utf-8")
+    target = runs_dir / f"{run_id}.json"
+    target.write_text(record.model_dump_json(indent=2), encoding="utf-8")
     return record
+    return record
+
+
+def _git_sha() -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
 
 
 def _unique_run_id(artifacts_dir: Path, retriever: str, started: datetime) -> str:
