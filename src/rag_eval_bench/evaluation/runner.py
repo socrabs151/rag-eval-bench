@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import platform
 import subprocess
 import sys
@@ -328,6 +329,7 @@ def _environment() -> dict[str, str]:
         "platform": platform.platform(),
         "python": sys.version.split()[0],
         "processor": platform.processor() or "unknown",
+        "cpu_count": str(os.cpu_count() or "unknown"),
     }
     try:
         import torch
