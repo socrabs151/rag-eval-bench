@@ -104,7 +104,8 @@ Docker is available too: `docker build -t rag-eval-bench .` then
 `fetch-data` pins the upstream commit and the SHA-256 of every file, verifies them before
 conversion and writes `manifest.json` next to the data. A changed upstream file fails the fetch
 instead of silently changing the numbers. SciFact carries relevance judgements but no reference
-answers, so F1 and faithfulness are omitted for it; answer quality is the judge milestone.
+answers, so F1 is omitted for it; faithfulness is scored by the judge (see below) and the verdict is
+compared with the gold labels.
 
 Licence: SciFact is distributed under CC BY-SA 4.0 (Wadden et al., 2020; BEIR distribution). The
 data is downloaded at run time and is not committed here.
@@ -164,7 +165,8 @@ Confusion, gold rows against predicted columns:
 | CONTRADICT | 2 | 45 | 17 |
 | NOINFO | 12 | 12 | 88 |
 
-Judge reliability, measured without human labels. A holistic 0-2 judge first, then a
+Judge reliability measured three ways without human labels, plus one small human calibration sample.
+A holistic 0-2 judge first, then a
 sentence-level checklist judge, then the same checklist with every quote verified against the
 context:
 
@@ -192,6 +194,11 @@ Full v2 run on all 300 claims (hybrid, gpt-4o-mini, checklist judge): faithfulne
 **0.701**, verdict accuracy 0.723, cost 10.50 RUB (34.99 per 1 000), 3.1 s per claim.
 The share is not comparable with the holistic 0.83 above: different unit and denominator.
 Report: [reports/scifact-v2.md](reports/scifact-v2.md).
+
+Human calibration on 21 statements: kappa 0.17 as produced, 0.31 once absence claims are excluded,
+accuracy 0.76; the labels were made on machine-translated text, the reproduction command is
+python scripts/calibrate_human.py. Report:
+[reports/judge-calibration.md](reports/judge-calibration.md).
 
 Reports: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
 [reports/judge-agreement.md](reports/judge-agreement.md),

@@ -1,0 +1,12 @@
+{
+  "n": 21,
+  "raw": {
+    "kappa": 0.167,
+    "accuracy": 0.524
+  },
+  "without_absence": {
+    "kappa": 0.314,
+    "accuracy": 0.762
+  },
+  "absence_markers": 12
+}
