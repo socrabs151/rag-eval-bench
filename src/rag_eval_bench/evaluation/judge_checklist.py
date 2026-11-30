@@ -180,6 +180,8 @@ def _parse(raw: str, model: str = "") -> list[ChecklistStatement]:
         supported = item.get("supported")
         if not isinstance(text, str) or not text.strip():
             raise ChecklistError(f"statement text is missing: {item!r}")
+        if supported is None and _normalize(str(quote).strip()) == _normalize(ABSENCE_MARKER):
+            supported = True
         if not isinstance(supported, bool):
             raise ChecklistError(f"supported must be a boolean: {item!r}")
         statements.append(

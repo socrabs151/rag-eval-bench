@@ -1,28 +1,28 @@
 {
-  "run": "hybrid-20261129-111747",
+  "run": "hybrid-20261130-171421",
   "judge": "openai/gpt-4o-mini",
   "second_judge": "deepseek/deepseek-v3.2",
-  "examples": 24,
+  "examples": 14,
   "consistency": {
-    "mean_share_std": 0.121,
-    "stable_share": 0.583,
-    "kappa_between_passes": 0.395
+    "mean_share_std": 0.148,
+    "stable_share": 0.5,
+    "kappa_between_passes": 0.286
   },
   "inter_model": {
-    "kappa_fully_supported": 0.339,
-    "accuracy_fully_supported": 0.75,
-    "mean_abs_share_gap": 0.226
+    "kappa_fully_supported": 0.186,
+    "accuracy_fully_supported": 0.643,
+    "mean_abs_share_gap": 0.286
   },
   "planted": {
     "examples": 14,
-    "clean_mean": 0.637,
-    "corrupted_mean": 0.286,
-    "detection_recall": 0.5
+    "clean_mean": 0.696,
+    "corrupted_mean": 0.0,
+    "detection_recall": 0.714
   },
   "quotes": {
-    "rejected": 2,
-    "statements": 33,
-    "rejected_share": 0.061
+    "rejected": 0,
+    "statements": 34,
+    "rejected_share": 0.0
   },
-  "cost_rub": 3.65
+  "cost_rub": 2.6
 }

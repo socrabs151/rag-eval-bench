@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         empty: dict[str, float] = {}
         for example in sample:
             judgment = primary.judge(example.question, example.answer, [])
-            empty[example.id] = judgment.share
+            empty[example.id] = judgment.share if judgment.share is not None else 0.0
             cost += judgment.cost_rub
         informative = [e for e in sample if e.verdict in ("SUPPORT", "CONTRADICT")] or sample
         drops = [empty[e.id] < clean[e.id] - DETECTION_MARGIN for e in informative]
@@ -118,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
         print(args.out.read_text(encoding="utf-8"))
         return 0
 
+    sample = [e for e in sample if clean.get(e.id) is not None]
+    if not sample:
+        raise SystemExit("no examples with a definite share")
     # 1. self-consistency at non-zero temperature
     noisy = ChecklistJudge(args.judge, client, temperature=args.temperature)
     passes: list[dict[str, float]] = []
@@ -127,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
             judgment = noisy.judge(
                 example.question, example.answer, hits_for(example, example, texts)
             )
-            row[example.id] = judgment.share
+            row[example.id] = judgment.share if judgment.share is not None else 0.0
             cost += judgment.cost_rub
         passes.append(row)
     spread = [statistics.pstdev([row[example.id] for row in passes]) for example in sample]
@@ -142,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     second_shares: dict[str, float] = {}
     for example in sample:
         judgment = second.judge(example.question, example.answer, hits_for(example, example, texts))
-        second_shares[example.id] = judgment.share
+        second_shares[example.id] = judgment.share if judgment.share is not None else 0.0
         cost += judgment.cost_rub
     first_binary = [1 if clean[example.id] >= 1.0 else 0 for example in sample]
     second_binary = [1 if second_shares[example.id] >= 1.0 else 0 for example in sample]
@@ -157,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     for index, example in enumerate(planted_sample):
         donor = planted_sample[(index + 1) % len(planted_sample)]
         judgment = primary.judge(example.question, example.answer, hits_for(example, donor, texts))
-        corrupted[example.id] = judgment.share
+        corrupted[example.id] = judgment.share if judgment.share is not None else 0.0
         cost += judgment.cost_rub
     detected = [
         corrupted[example.id] < clean[example.id] - DETECTION_MARGIN for example in planted_sample

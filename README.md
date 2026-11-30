@@ -170,11 +170,11 @@ context:
 
 | Check | Holistic judge | Checklist, quotes verified |
 |---|---|---|
-| Second model on the same answers (kappa) | -0.14 | 0.34 |
-| Self-consistency, 3 passes at temperature 0.7 (kappa) | — | 0.40 |
-| Planted errors, swapped contexts (detection recall) | — | 0.50 |
-| Planted errors, context removed (detection recall) | — | 0.57 |
-| Quotes rejected as not found in the context | — | 6 % |
+| Second model on the same answers (kappa) | -0.14 | 0.19 |
+| Self-consistency, 3 passes at temperature 0.7 (kappa) | — | 0.29 |
+| Planted errors, swapped contexts (detection recall) | — | 0.71 |
+| Planted errors, context removed (detection recall) | — | 0.79 |
+| Quotes rejected as not found in the context | — | 0 % |
 
 Quote verification tripled planted-error detection (0.14 to 0.50 on swapped contexts, 0.43 to 0.57
 with no context), but agreement is still far from the 0.6 target and the answer-level stability
