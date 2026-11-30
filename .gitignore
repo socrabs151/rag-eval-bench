@@ -34,3 +34,6 @@ datasets/
 
 # Internal notes, not published
 docs/
+
+# Local agent notes, not published
+AGENTS.md
