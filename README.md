@@ -149,7 +149,7 @@ without hand labelling. One hybrid run over all 300 claims, gpt-4o-mini as gener
 | Metric | Value |
 |---|---:|
 | Recall@5 | 0.703 |
-| MRR@10 | 0.599 |
+| MRR@5 | 0.604 |
 | Verdict accuracy | 0.723 |
 | Parsed verdicts | 300 / 300 |
 | Faithfulness (judge) | 0.83 |
@@ -211,7 +211,7 @@ Reports: [reports/scifact-verdicts.md](reports/scifact-verdicts.md),
 For every question the runner retrieves `k` chunks, generates an answer and records:
 
 - `recall_at_5`: whether a gold document reached the top 5;
-- `mrr_at_10`: the reciprocal rank of the first gold document;
+- `mrr_at_5`: the reciprocal rank of the first gold document, cut at k;
 - `f1`: token overlap between the answer and the expected answer, when one exists;
 - `retrieval_ms` and `rerank_ms`: mean stage latency, recorded when a reranker is used;
 - `latency_ms`: retrieval, reranking and generation together.

@@ -25,7 +25,7 @@ digits = 3
 
 [[metrics]]
 id = "mrr_at_5"
-label = "MRR@10"
+label = "MRR@5"
 direction = "maximize"
 digits = 3
 

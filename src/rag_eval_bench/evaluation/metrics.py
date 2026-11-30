@@ -7,7 +7,7 @@ from ..text import tokenize
 
 METRIC_DIRECTIONS = {
     "recall_at_5": "maximize",
-    "mrr_at_10": "maximize",
+    "mrr_at_5": "maximize",
     "f1": "maximize",
     "faithfulness": "maximize",
     "latency_ms": "minimize",

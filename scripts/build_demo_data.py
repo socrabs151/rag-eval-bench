@@ -497,7 +497,7 @@ def main() -> None:
         print(
             f"{record['id']}: f1={record['metrics']['f1']:.3f} "
             f"recall@5={record['metrics']['recall_at_5']:.3f} "
-            f"mrr@5={record['metrics']['mrr_at_10']:.3f}"
+            f"mrr@5={record['metrics']['mrr_at_5']:.3f}"
         )
 
 
