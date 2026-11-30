@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import platform
 import subprocess
+import sys
 import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -231,6 +233,7 @@ def run_experiment(
         status="succeeded",
         dataset=questions[0].dataset,
         git_sha=_git_sha(),
+        environment=_environment(),
         tags=[
             retriever,
             generator,
@@ -318,6 +321,21 @@ def run_experiment(
     target = runs_dir / f"{run_id}.json"
     target.write_text(record.model_dump_json(indent=2), encoding="utf-8")
     return record
+
+
+def _environment() -> dict[str, str]:
+    env = {
+        "platform": platform.platform(),
+        "python": sys.version.split()[0],
+        "processor": platform.processor() or "unknown",
+    }
+    try:
+        import torch
+
+        env["torch"] = torch.__version__
+    except ImportError:
+        pass
+    return env
 
 
 def _git_sha() -> str:

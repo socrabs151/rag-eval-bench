@@ -90,6 +90,7 @@ class RunRecord(Schema):
     metrics: dict[str, float] = Field(default_factory=dict)
     series: dict[str, list[SeriesPoint]] = Field(default_factory=dict)
     stages: list[StageRecord] = Field(default_factory=list)
+    environment: dict[str, str] = Field(default_factory=dict)
     examples: list[ExampleRecord] = Field(default_factory=list)
 
 
