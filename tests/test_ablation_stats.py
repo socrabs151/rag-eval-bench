@@ -35,6 +35,7 @@ def _row(label: str, recall: list[float], mrr: list[float]) -> dict:
         },
         "recall_values": recall,
         "mrr_values": mrr,
+        "index_s": 0.0,
         "p50_ms": 0,
         "p95_ms": 0,
         "questions": len(recall),
@@ -95,7 +96,7 @@ def test_render_includes_both_statistics_sections() -> None:
     statistics = module.compute_statistics(rows)
     markdown = module.render_markdown(
         rows,
-        dataset="test",
+        dataset="scifact",
         k=5,
         candidates=20,
         chunk_size=400,
@@ -107,3 +108,21 @@ def test_render_includes_both_statistics_sections() -> None:
     assert "## Paired tests" in markdown
     assert "Dense (bi-encoder) − BM25" in markdown
     assert "| BM25 |" in markdown
+    assert "| index, s |" in markdown
+    assert "nDCG@10 = 0.665" in markdown
+
+
+def test_render_omits_the_beir_note_for_other_datasets() -> None:
+    module = _load_module()
+    rows = [_row("BM25", [1.0, 0.0], [0.5, 0.25])]
+
+    markdown = module.render_markdown(
+        rows,
+        dataset="nfcorpus",
+        k=5,
+        candidates=20,
+        chunk_size=400,
+        chunk_overlap=50,
+    )
+
+    assert "nDCG@10" not in markdown
