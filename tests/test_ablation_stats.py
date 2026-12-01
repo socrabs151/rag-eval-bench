@@ -35,6 +35,7 @@ def _row(label: str, recall: list[float], mrr: list[float]) -> dict:
         },
         "recall_values": recall,
         "mrr_values": mrr,
+        "index_s": 0.0,
         "p50_ms": 0,
         "p95_ms": 0,
         "questions": len(recall),
@@ -75,6 +76,17 @@ def test_intervals_contain_the_mean_and_are_deterministic() -> None:
     assert pair["recall"]["low"] <= pair["recall"]["diff"] <= pair["recall"]["high"]
 
 
+def test_chunking_configs_have_unique_labels() -> None:
+    module = _load_module()
+
+    labels = [module.config_label(config) for config in module.CONFIGS]
+
+    assert len(labels) == len(set(labels))
+    assert any("chunks 200/0" in label for label in labels)
+    assert any("chunks 800/100" in label for label in labels)
+    assert module.config_label({"retriever": "bm25"}) == "BM25"
+
+
 def test_render_includes_both_statistics_sections() -> None:
     module = _load_module()
     rows = [
@@ -84,7 +96,7 @@ def test_render_includes_both_statistics_sections() -> None:
     statistics = module.compute_statistics(rows)
     markdown = module.render_markdown(
         rows,
-        dataset="test",
+        dataset="scifact",
         k=5,
         candidates=20,
         chunk_size=400,
@@ -96,3 +108,21 @@ def test_render_includes_both_statistics_sections() -> None:
     assert "## Paired tests" in markdown
     assert "Dense (bi-encoder) − BM25" in markdown
     assert "| BM25 |" in markdown
+    assert "| index, s |" in markdown
+    assert "nDCG@10 = 0.665" in markdown
+
+
+def test_render_omits_the_beir_note_for_other_datasets() -> None:
+    module = _load_module()
+    rows = [_row("BM25", [1.0, 0.0], [0.5, 0.25])]
+
+    markdown = module.render_markdown(
+        rows,
+        dataset="nfcorpus",
+        k=5,
+        candidates=20,
+        chunk_size=400,
+        chunk_overlap=50,
+    )
+
+    assert "nDCG@10" not in markdown
