@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: rag-eval-bench
+message: >-
+  If you use this bench or its published numbers in your research, please cite
+  it as below.
+type: software
+authors:
+  - name: Ivan Tkachev
+repository-code: 'https://github.com/socrabs151/rag-eval-bench'
+url: 'https://github.com/socrabs151/rag-eval-bench'
+abstract: >-
+  A reproducible bench for retrieval-augmented generation pipelines:
+  retrieval ablations, answer quality, judge calibration, and
+  quality/latency trade-offs.
+license: MIT
+version: 0.1.0
+date-released: '2026-12-01'
