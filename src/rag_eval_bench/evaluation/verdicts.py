@@ -58,6 +58,31 @@ def accuracy(pairs: list[tuple[str, str]]) -> float:
     return sum(1 for gold, predicted in pairs if gold == predicted) / len(pairs)
 
 
+def class_f1(pairs: list[tuple[str, str]]) -> dict[str, float]:
+    """Per-class F1 of the predicted verdict against the gold label."""
+
+    scores: dict[str, float] = {}
+    for verdict in VERDICTS:
+        tp = sum(1 for gold, pred in pairs if pred == verdict and gold == verdict)
+        fp = sum(1 for gold, pred in pairs if pred == verdict and gold != verdict)
+        fn = sum(1 for gold, pred in pairs if gold == verdict and pred != verdict)
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        scores[verdict] = (
+            round(2 * precision * recall / (precision + recall), 3) if precision + recall else 0.0
+        )
+    return scores
+
+
+def macro_f1(pairs: list[tuple[str, str]]) -> float:
+    """Unweighted mean of the per-class F1 scores."""
+
+    scores = class_f1(pairs)
+    if not scores:
+        return 0.0
+    return round(sum(scores.values()) / len(scores), 3)
+
+
 def normalize_label(label: str) -> str:
     value = label.strip().upper()
     if value in {"SUPPORT", "SUPPORTS"}:

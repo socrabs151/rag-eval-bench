@@ -16,7 +16,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from rag_eval_bench.evaluation.verdicts import (  # noqa: E402
     VERDICTS,
     accuracy,
+    class_f1,
     confusion,
+    macro_f1,
 )
 from rag_eval_bench.schemas import RunRecord  # noqa: E402
 
@@ -32,6 +34,8 @@ def build(run: RunRecord) -> dict[str, object]:
         "labelled": len(labelled),
         "parsed": len(parsed),
         "accuracy": round(accuracy(parsed), 3),
+        "macro_f1": macro_f1(parsed),
+        "per_class_f1": class_f1(parsed),
         "confusion": confusion(parsed),
     }
 
@@ -46,15 +50,29 @@ def render(report: dict[str, object]) -> str:
         f"- questions: {report['questions']}, with a gold label: {report['labelled']}",
         f"- answers with a parsed verdict: {report['parsed']}",
         f"- **accuracy: {report['accuracy']}**",
+        f"- **macro F1: {report['macro_f1']}**",
         "",
-        "| gold \\ predicted | " + " | ".join(VERDICTS) + " |",
-        "|---|" + "---:|" * len(VERDICTS),
+        "| class | F1 |",
+        "|---|---:|",
     ]
+    per_class = report["per_class_f1"]
+    assert isinstance(per_class, dict)
+    for verdict in VERDICTS:
+        lines.append(f"| {verdict} | {per_class[verdict]} |")
+    lines.extend(
+        [
+            "",
+            "| gold \\ predicted | " + " | ".join(VERDICTS) + " |",
+            "|---|" + "---:|" * len(VERDICTS),
+        ]
+    )
     for gold in VERDICTS:
         cells = [str(table.get(gold, {}).get(predicted, 0)) for predicted in VERDICTS]
         lines.append(f"| {gold} | " + " | ".join(cells) + " |")
     lines.append("")
-    lines.append("Unparsed answers are excluded from the matrix and counted above.")
+    lines.append(
+        "Unparsed answers are excluded from the matrix, the F1 scores and the counts above."
+    )
     return "\n".join(lines) + "\n"
 
 
