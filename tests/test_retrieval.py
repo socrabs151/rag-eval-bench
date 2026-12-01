@@ -25,6 +25,16 @@ def test_bm25_ignores_queries_without_known_terms() -> None:
     assert BM25Retriever(chunks).search("zzz", 5) == []
 
 
+def test_bm25_stemming_matches_inflected_forms() -> None:
+    chunks = [
+        _chunk("runners", "The runners were running faster every morning."),
+        _chunk("static", "A static list of unrelated words sits here."),
+    ]
+    hits = BM25Retriever(chunks).search("run", 2)
+    assert hits
+    assert hits[0].chunk.doc_id == "runners"
+
+
 def test_rrf_prefers_documents_ranked_by_both_retrievers() -> None:
     first = RetrievedChunk(chunk=_chunk("a", "a"), score=3.0)
     second = RetrievedChunk(chunk=_chunk("b", "b"), score=2.0)

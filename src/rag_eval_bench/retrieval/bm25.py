@@ -5,12 +5,12 @@ from collections import Counter
 from collections.abc import Sequence
 
 from ..chunking import Chunk
-from ..text import tokenize
+from ..text import index_tokens
 from .base import RetrievedChunk
 
 
 class BM25Retriever:
-    """Okapi BM25 over character chunks."""
+    """Okapi BM25 over chunks with Porter-stemmed terms."""
 
     def __init__(
         self,
@@ -22,7 +22,7 @@ class BM25Retriever:
         self._chunks = list(chunks)
         self._k1 = k1
         self._b = b
-        self._tokens = [tokenize(chunk.text) for chunk in self._chunks]
+        self._tokens = [index_tokens(chunk.text) for chunk in self._chunks]
         document_frequency: Counter[str] = Counter()
         for tokens in self._tokens:
             document_frequency.update(set(tokens))
@@ -34,7 +34,7 @@ class BM25Retriever:
         }
 
     def search(self, query: str, k: int) -> list[RetrievedChunk]:
-        query_terms = tokenize(query)
+        query_terms = index_tokens(query)
         if not query_terms or not self._chunks:
             return []
         scored: list[tuple[Chunk, float]] = []
