@@ -1,6 +1,7 @@
 from rag_eval_bench.chunking import Chunk
 from rag_eval_bench.retrieval.base import RetrievedChunk
 from rag_eval_bench.retrieval.bm25 import BM25Retriever
+from rag_eval_bench.retrieval.dense import _prefixes
 from rag_eval_bench.retrieval.hybrid import reciprocal_rank_fusion
 from rag_eval_bench.schemas import CorpusDoc
 
@@ -35,3 +36,18 @@ def test_rrf_prefers_documents_ranked_by_both_retrievers() -> None:
 
 def test_chunk_documents_is_importable_with_the_corpus_model() -> None:
     assert CorpusDoc(id="x", title="X", text="text").id == "x"
+
+
+def test_e5_models_get_query_and_passage_prefixes() -> None:
+    assert _prefixes("intfloat/multilingual-e5-small") == ("query: ", "passage: ")
+
+
+def test_bge_models_get_the_query_instruction_only() -> None:
+    assert _prefixes("BAAI/bge-small-en-v1.5") == (
+        "Represent this sentence for searching relevant passages: ",
+        "",
+    )
+
+
+def test_unknown_models_are_encoded_raw() -> None:
+    assert _prefixes("custom/model") == ("", "")
