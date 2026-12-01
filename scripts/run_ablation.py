@@ -19,7 +19,9 @@ from statistics import median
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from rag_eval_bench.evaluation.metrics import recall_at_k, reciprocal_rank  # noqa: E402
 from rag_eval_bench.evaluation.runner import run_experiment  # noqa: E402
+from rag_eval_bench.evaluation.stats import format_interval, paired_bootstrap, summarize  # noqa: E402
 from rag_eval_bench.storage import Store  # noqa: E402
 
 CONFIGS: list[dict[str, str | int]] = [
@@ -68,6 +70,15 @@ def run_config(
         name=f"ablation-{retriever}-{reranker_name or 'none'}",
     )
     latencies = [example.latency_ms for example in record.examples]
+    gold = {question.id: question.gold_doc_ids for question in store.questions}
+    recall_values = [
+        round(recall_at_k(example.retrieved_ids, gold.get(example.id, []), k), 3)
+        for example in record.examples
+    ]
+    mrr_values = [
+        round(reciprocal_rank(example.retrieved_ids, gold.get(example.id, []), cut=k), 3)
+        for example in record.examples
+    ]
     row = {
         "label": label,
         "environment": getattr(record, "environment", {}),
@@ -76,11 +87,79 @@ def run_config(
         "run_id": record.id,
         "dataset": dataset,
         "metrics": record.metrics,
+        "recall_values": recall_values,
+        "mrr_values": mrr_values,
         "p50_ms": median(latencies),
         "p95_ms": percentile(latencies, 0.95),
         "questions": len(record.examples),
     }
     return row, latencies
+
+
+def compute_statistics(rows: list[dict[str, object]]) -> dict[str, object]:
+    """95% bootstrap intervals per config and paired tests between neighbours.
+
+    The paired comparison ``second - first`` follows ``paired_bootstrap``; the
+    fixed seed in ``stats.py`` makes the numbers reproducible.
+    """
+
+    per_config: dict[str, object] = {}
+    for row in rows:
+        recall = summarize(row["recall_values"]) if row["recall_values"] else None
+        mrr = summarize(row["mrr_values"]) if row["mrr_values"] else None
+        per_config[row["label"]] = {"recall": recall, "mrr": mrr}
+    pairs = []
+    for index in range(1, len(rows)):
+        first, second = rows[index - 1], rows[index]
+        if not first["recall_values"] or not second["recall_values"]:
+            continue
+        pairs.append(
+            {
+                "first": first["label"],
+                "second": second["label"],
+                "recall": paired_bootstrap(first["recall_values"], second["recall_values"]),
+                "mrr": paired_bootstrap(first["mrr_values"], second["mrr_values"]),
+            }
+        )
+    return {"per_config": per_config, "pairs": pairs}
+
+
+def render_statistics(statistics: dict[str, object], k: int) -> str:
+    per_config = statistics["per_config"]
+    lines = [
+        "## Confidence intervals (95% bootstrap over per-example values)",
+        "",
+        f"| Config | Recall@{k} [95% CI] | MRR@{k} [95% CI] |",
+        "|---|---:|---:|",
+    ]
+    for label, entry in per_config.items():
+        recall = entry["recall"]
+        mrr = entry["mrr"]
+        recall_cell = (
+            format_interval(recall["mean"], recall["low"], recall["high"]) if recall else "—"
+        )
+        mrr_cell = format_interval(mrr["mean"], mrr["low"], mrr["high"]) if mrr else "—"
+        lines.append(f"| {label} | {recall_cell} | {mrr_cell} |")
+    lines.extend(
+        [
+            "",
+            "## Paired tests (difference of means, second minus first)",
+            "",
+            f"| Comparison | Δ Recall@{k} [95% CI] | p | Δ MRR@{k} [95% CI] | p |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    for pair in statistics["pairs"]:
+        recall = pair["recall"]
+        mrr = pair["mrr"]
+        name = f"{pair['second']} − {pair['first']}"
+        lines.append(
+            f"| {name} | {format_interval(recall['diff'], recall['low'], recall['high'])} "
+            f"| {recall['p_value']:.4f} | {format_interval(mrr['diff'], mrr['low'], mrr['high'])} "
+            f"| {mrr['p_value']:.4f} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
 
 
 def render_markdown(
@@ -91,6 +170,7 @@ def render_markdown(
     candidates: int,
     chunk_size: int,
     chunk_overlap: int,
+    statistics: dict[str, object] | None = None,
 ) -> str:
     header = (
         f"| Retrieval | Recall@{k} | MRR@{k} | retrieval, ms (mean) | rerank, ms (mean) | "
@@ -133,6 +213,7 @@ def render_markdown(
         f"{header}{chr(10).join(lines)}\n\n"
         f"Recall@{k} and MRR@{k} follow the runner: a hit is a retrieved chunk whose "
         "document is in the relevance judgements.\n"
+        f"\n{render_statistics(statistics, k) if statistics else ''}"
     )
 
 
@@ -167,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {row['label']}: {row['metrics']}", flush=True)
         rows.append(row)
 
+    statistics = compute_statistics(rows)
     markdown = render_markdown(
         rows,
         dataset=args.dataset,
@@ -174,10 +256,11 @@ def main(argv: list[str] | None = None) -> int:
         candidates=args.candidates,
         chunk_size=args.chunk_size,
         chunk_overlap=args.chunk_overlap,
+        statistics=statistics,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(markdown, encoding="utf-8")
-    payload = {"dataset": args.dataset, "k": args.k, "rows": rows}
+    payload = {"dataset": args.dataset, "k": args.k, "rows": rows, "statistics": statistics}
     args.out.with_suffix(".json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
