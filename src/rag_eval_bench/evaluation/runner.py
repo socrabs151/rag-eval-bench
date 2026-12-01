@@ -13,12 +13,12 @@ from statistics import mean
 from ..chunking import Chunk, chunk_documents
 from ..evaluation.judge import MAX_SCORE, LLMJudge
 from ..evaluation.judge_checklist import ChecklistJudge, ChecklistJudgment
-from ..generation.base import Generator
+from ..generation.base import Generation, Generator
 from ..generation.llm import LLMGenerator
 from ..generation.mock import ExtractiveGenerator
 from ..generation.ollama import OllamaGenerator
 from ..llm import ChatModel, PolzaClient
-from ..retrieval.base import Retriever
+from ..retrieval.base import Retriever, dedup_by_doc
 from ..retrieval.bm25 import BM25Retriever
 from ..retrieval.dense import DenseRetriever
 from ..retrieval.hybrid import HybridRetriever
@@ -143,6 +143,8 @@ def run_experiment(
     checklist_values: list[float] = []
     verdict_hits: list[float] = []
     verdict_parsed: list[float] = []
+    generation_failures: list[str] = []
+    judge_failures: list[str] = []
     costs: list[float] = []
     series_f1: list[SeriesPoint] = []
     series_recall: list[SeriesPoint] = []
@@ -160,26 +162,48 @@ def run_experiment(
             hits = reranker_impl.rerank(question.question, hits, k)
             rerank_ms = int((time.perf_counter() - rerank_tick) * 1000)
 
+        # Metrics score unique documents, so the generator and the judge should
+        # also see each document once, not several sibling chunks of it.
+        hits = dedup_by_doc(hits)
         retrieved_ids = list(dict.fromkeys(hit.chunk.doc_id for hit in hits))
-        generation = generator_impl.generate(question.question, hits)
+
+        generation_error: str | None = None
+        try:
+            generation = generator_impl.generate(question.question, hits)
+        except Exception as error:  # the run must survive one bad example
+            generation_error = f"{type(error).__name__}: {error}"
+            generation_failures.append(question.id)
+            print(
+                f"warning: generation failed for {question.id}: {generation_error}",
+                file=sys.stderr,
+            )
+            generation = Generation(text="", latency_ms=0, tokens=0)
         latency = int((time.perf_counter() - tick) * 1000)
         costs.append(generation.cost_rub)
 
         faithfulness: float | None = None
         relevance: float | None = None
         checklist: float | None = None
+        judgment = None
+        judge_error: str | None = None
         if judge_impl is not None:
-            judgment = judge_impl.judge(question.question, generation.text, hits)
-            costs.append(judgment.cost_rub)
-            if isinstance(judgment, ChecklistJudgment):
-                checklist = judgment.share
-                if checklist is not None:
-                    checklist_values.append(checklist)
+            try:
+                judgment = judge_impl.judge(question.question, generation.text, hits)
+            except Exception as error:  # the run must survive one bad example
+                judge_error = f"{type(error).__name__}: {error}"
+                judge_failures.append(question.id)
+                print(f"warning: judge failed for {question.id}: {judge_error}", file=sys.stderr)
             else:
-                faithfulness = judgment.faithfulness / MAX_SCORE
-                relevance = judgment.relevance / MAX_SCORE
-                faithfulness_values.append(faithfulness)
-                relevance_values.append(relevance)
+                costs.append(judgment.cost_rub)
+                if isinstance(judgment, ChecklistJudgment):
+                    checklist = judgment.share
+                    if checklist is not None:
+                        checklist_values.append(checklist)
+                else:
+                    faithfulness = judgment.faithfulness / MAX_SCORE
+                    relevance = judgment.relevance / MAX_SCORE
+                    faithfulness_values.append(faithfulness)
+                    relevance_values.append(relevance)
 
         verdict = parse_verdict(generation.text) if generator == "llm" else None
         if question.reference_label and verdict is not None:
@@ -214,6 +238,8 @@ def run_experiment(
                 checklist=checklist,
                 invalid_quotes=getattr(judgment, "invalid_quotes", None) if judge_impl else None,
                 absence_claims=getattr(judgment, "absence_claims", None) if judge_impl else None,
+                generation_error=generation_error,
+                judge_error=judge_error,
                 verdict=verdict,
                 reference_label=question.reference_label,
                 latency_ms=latency,
@@ -224,6 +250,11 @@ def run_experiment(
         series_recall.append(SeriesPoint(step=step, value=round(mean(recall_values), 3)))
         series_mrr.append(SeriesPoint(step=step, value=round(mean(rr_values), 3)))
         series_latency.append(SeriesPoint(step=step, value=round(mean(latencies), 0)))
+
+    if generation_failures and len(generation_failures) == len(questions):
+        raise RuntimeError("generation failed for every question; check the model client")
+    if judge_failures and len(judge_failures) == len(questions):
+        raise RuntimeError("judge failed for every question; check the judge model client")
 
     finished = datetime.now(UTC)
     run_id = _unique_run_id(Path(artifacts_dir), retriever, started)
@@ -285,6 +316,8 @@ def run_experiment(
                 if verdict_hits
                 else {}
             ),
+            "generation_failures": len(generation_failures),
+            "judge_failures": len(judge_failures),
             "retrieval_ms": round(mean(retrieval_times)),
             **({"rerank_ms": round(mean(rerank_times))} if reranker_impl is not None else {}),
             "latency_ms": round(mean(latencies)),

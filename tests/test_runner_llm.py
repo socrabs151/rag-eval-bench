@@ -67,6 +67,87 @@ def test_llm_generator_and_judge_are_recorded(tmp_path: Path) -> None:
     assert example.relevance == pytest.approx(0.5)
 
 
+class FlakyJudgeClient(FakeChatClient):
+    """Fails the judge once, then answers normally."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.failures_left = 1
+
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str,
+        temperature: float = 0.0,
+        max_tokens: int = 300,
+        json_mode: bool = False,
+    ) -> Completion:
+        if json_mode and self.failures_left:
+            self.failures_left -= 1
+            raise LLMError("temporary judge outage")
+        return super().complete(
+            messages,
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            json_mode=json_mode,
+        )
+
+
+class BrokenClient(FakeChatClient):
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str,
+        temperature: float = 0.0,
+        max_tokens: int = 300,
+        json_mode: bool = False,
+    ) -> Completion:
+        raise LLMError("model is down")
+
+
+def test_a_single_judge_failure_does_not_abort_the_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    record = run_experiment(
+        store=Store(ROOT / "data"),
+        artifacts_dir=tmp_path,
+        retriever="bm25",
+        k=3,
+        generator="llm",
+        model="fake/generator",
+        judge="fake/judge",
+        limit=3,
+        client=FlakyJudgeClient(),
+    )
+
+    assert record.status == "succeeded"
+    assert len(record.examples) == 3
+    assert record.metrics["judge_failures"] == 1
+    assert record.metrics["generation_failures"] == 0
+    failed = record.examples[0]
+    assert failed.judge_error is not None and "temporary judge outage" in failed.judge_error
+    assert failed.faithfulness is None
+    assert record.examples[1].faithfulness == pytest.approx(1.0)
+    assert "warning: judge failed" in capsys.readouterr().err
+
+
+def test_total_generation_failure_aborts_the_run(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="generation failed for every question"):
+        run_experiment(
+            store=Store(ROOT / "data"),
+            artifacts_dir=tmp_path,
+            retriever="bm25",
+            k=3,
+            generator="llm",
+            model="fake/generator",
+            limit=2,
+            client=BrokenClient(),
+        )
+
+
 def test_limit_takes_a_deterministic_prefix(tmp_path: Path) -> None:
     record = run_experiment(
         store=Store(ROOT / "data"),
