@@ -75,6 +75,17 @@ def test_intervals_contain_the_mean_and_are_deterministic() -> None:
     assert pair["recall"]["low"] <= pair["recall"]["diff"] <= pair["recall"]["high"]
 
 
+def test_chunking_configs_have_unique_labels() -> None:
+    module = _load_module()
+
+    labels = [module.config_label(config) for config in module.CONFIGS]
+
+    assert len(labels) == len(set(labels))
+    assert any("chunks 200/0" in label for label in labels)
+    assert any("chunks 800/100" in label for label in labels)
+    assert module.config_label({"retriever": "bm25"}) == "BM25"
+
+
 def test_render_includes_both_statistics_sections() -> None:
     module = _load_module()
     rows = [
