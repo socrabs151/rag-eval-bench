@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
 
 from rag_eval_bench.chunking import Chunk
 from rag_eval_bench.evaluation.judge_checklist import (
+    PROMPT,
+    PROMPT_HASH,
     ChecklistError,
     ChecklistJudge,
     _parse,
@@ -165,3 +168,7 @@ def test_absence_claims_do_not_inflate_the_share() -> None:
 
     assert judgment.share == pytest.approx(0.0)
     assert judgment.absence_claims == 1
+
+
+def test_prompt_fingerprint_tracks_the_prompt() -> None:
+    assert PROMPT_HASH == hashlib.sha256(PROMPT.encode("utf-8")).hexdigest()[:12]

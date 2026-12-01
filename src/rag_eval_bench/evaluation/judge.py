@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Sequence
@@ -39,6 +40,14 @@ Relevance: whether the answer addresses the question. 2 = directly answers it,
 Return a single JSON object:
 {"faithfulness": 0|1|2, "relevance": 0|1|2, "reason": "at most 200 characters"}
 Do not add any text outside the JSON object."""
+
+
+def _fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+RUBRIC_HASH = _fingerprint(RUBRIC)
+CLAIM_RUBRIC_HASH = _fingerprint(CLAIM_RUBRIC)
 
 
 class JudgeError(RuntimeError):

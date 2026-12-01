@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Sequence
@@ -33,6 +34,8 @@ use "{ABSENCE_MARKER}" as the quote.
 Return a single JSON object:
 {{"statements": [{{"text": "...", "quote": "...", "supported": true}}]}}
 Do not add any text outside the JSON object."""
+
+PROMPT_HASH = hashlib.sha256(PROMPT.encode("utf-8")).hexdigest()[:12]
 
 
 class ChecklistError(RuntimeError):

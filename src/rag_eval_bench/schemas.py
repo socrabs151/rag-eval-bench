@@ -39,6 +39,7 @@ class ExperimentConfig(Schema):
     judge_model: str | None = None
     judge_mode: str | None = None
     judge_version: str | None = None
+    judge_prompt_hash: str | None = None
     seed: int | None = None
     limit: int | None = None
 
@@ -58,6 +59,8 @@ class ExampleRecord(Schema):
     checklist: float | None = None
     invalid_quotes: int | None = None
     absence_claims: int | None = None
+    generation_error: str | None = None
+    judge_error: str | None = None
     latency_ms: int
 
 
@@ -80,6 +83,7 @@ class RunRecord(Schema):
     dataset: str
     owner: str = ""
     git_sha: str = ""
+    schema_version: int = 1
     seed: int | None = None
     tags: list[str] = Field(default_factory=list)
     started_at: datetime

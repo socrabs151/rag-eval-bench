@@ -11,8 +11,8 @@ from pathlib import Path
 from statistics import mean
 
 from ..chunking import Chunk, chunk_documents
-from ..evaluation.judge import MAX_SCORE, LLMJudge
-from ..evaluation.judge_checklist import ChecklistJudge, ChecklistJudgment
+from ..evaluation.judge import CLAIM_RUBRIC_HASH, MAX_SCORE, RUBRIC_HASH, LLMJudge
+from ..evaluation.judge_checklist import PROMPT_HASH, ChecklistJudge, ChecklistJudgment
 from ..generation.base import Generator
 from ..generation.llm import LLMGenerator
 from ..generation.mock import ExtractiveGenerator
@@ -143,6 +143,8 @@ def run_experiment(
     checklist_values: list[float] = []
     verdict_hits: list[float] = []
     verdict_parsed: list[float] = []
+    generation_failures: list[str] = []
+    judge_failures: list[str] = []
     costs: list[float] = []
     series_f1: list[SeriesPoint] = []
     series_recall: list[SeriesPoint] = []
@@ -160,17 +162,40 @@ def run_experiment(
             hits = reranker_impl.rerank(question.question, hits, k)
             rerank_ms = int((time.perf_counter() - rerank_tick) * 1000)
 
+        # Metrics score unique documents: sibling chunks of one document must
+        # not inflate recall or crowd out other documents after reranking.
+        hits = dedup_by_doc(hits)
+
         retrieved_ids = list(dict.fromkeys(hit.chunk.doc_id for hit in hits))
-        generation = generator_impl.generate(question.question, hits)
+        generation: Generation | None = None
+        judgment: Judgment | ChecklistJudgment | None = None
+        generation_error = None
+        judge_error = None
+        try:
+            generation = generator_impl.generate(question.question, hits)
+        except Exception as error:  # noqa: BLE001
+            generation_error = f"{type(error).__name__}: {error}"
+            print(
+                f"warning: generation failed for {question.id}: {generation_error}",
+                file=sys.stderr,
+            )
+            generation_failures.append(question.id)
+            generation = Generation(text="", latency_ms=0, tokens=0)
+        try:
+            if judge_impl is not None:
+                judgment = judge_impl.judge(question.question, generation.text, hits)
+        except Exception as error:  # noqa: BLE001
+            judge_error = f"{type(error).__name__}: {error}"
+            print(f"warning: judge failed for {question.id}: {judge_error}", file=sys.stderr)
+            judge_failures.append(question.id)
+            judgment = None
         latency = int((time.perf_counter() - tick) * 1000)
         costs.append(generation.cost_rub)
 
         faithfulness: float | None = None
         relevance: float | None = None
         checklist: float | None = None
-        if judge_impl is not None:
-            judgment = judge_impl.judge(question.question, generation.text, hits)
-            costs.append(judgment.cost_rub)
+        if judgment is not None:
             if isinstance(judgment, ChecklistJudgment):
                 checklist = judgment.share
                 if checklist is not None:
@@ -209,11 +234,13 @@ def run_experiment(
                 faithfulness=round(faithfulness, 3) if faithfulness is not None else None,
                 relevance=round(relevance, 3) if relevance is not None else None,
                 judge_reason=(
-                    getattr(judgment, "reason", None) if judge_impl is not None else None
+                    getattr(judgment, "reason", None) if judgment is not None else None
                 ),
                 checklist=checklist,
-                invalid_quotes=getattr(judgment, "invalid_quotes", None) if judge_impl else None,
-                absence_claims=getattr(judgment, "absence_claims", None) if judge_impl else None,
+                invalid_quotes=getattr(judgment, "invalid_quotes", None) if judgment else None,
+                absence_claims=getattr(judgment, "absence_claims", None) if judgment else None,
+                generation_error=generation_error,
+                judge_error=judge_error,
                 verdict=verdict,
                 reference_label=question.reference_label,
                 latency_ms=latency,
@@ -224,6 +251,11 @@ def run_experiment(
         series_recall.append(SeriesPoint(step=step, value=round(mean(recall_values), 3)))
         series_mrr.append(SeriesPoint(step=step, value=round(mean(rr_values), 3)))
         series_latency.append(SeriesPoint(step=step, value=round(mean(latencies), 0)))
+
+    if generation_failures and len(generation_failures) == len(questions):
+        raise RuntimeError("generation failed for every question; check the model client")
+    if judge_failures and len(judge_failures) == len(questions):
+        raise RuntimeError("judge failed for every question; check the judge model client")
 
     finished = datetime.now(UTC)
     run_id = _unique_run_id(Path(artifacts_dir), retriever, started)
@@ -261,6 +293,13 @@ def run_experiment(
                 if judge_impl is not None and judge_mode == "checklist"
                 else ("holistic-v1" if judge_impl is not None else None)
             ),
+            judge_prompt_hash=(
+                PROMPT_HASH
+                if judge_impl is not None and judge_mode == "checklist"
+                else (CLAIM_RUBRIC_HASH if task == "claim" else RUBRIC_HASH)
+            )
+            if judge_impl is not None
+            else None,
             seed=0,
             limit=limit,
         ),

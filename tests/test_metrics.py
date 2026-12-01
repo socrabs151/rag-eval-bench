@@ -1,6 +1,7 @@
 import pytest
 
 from rag_eval_bench.evaluation.metrics import (
+    direction_for,
     exact_match,
     recall_at_k,
     reciprocal_rank,
@@ -35,3 +36,12 @@ def test_reciprocal_rank_counts_the_first_relevant_position() -> None:
     assert reciprocal_rank(["x", "gold"], ["gold"]) == 0.5
     assert reciprocal_rank(["gold", "x"], ["gold"]) == 1.0
     assert reciprocal_rank(["x"], ["gold"]) == 0.0
+
+
+def test_direction_for_handles_dynamic_timing_and_cost_metrics() -> None:
+    assert direction_for("recall_at_10") == "maximize"
+    assert direction_for("mrr_at_3") == "maximize"
+    assert direction_for("retrieval_ms") == "minimize"
+    assert direction_for("rerank_ms") == "minimize"
+    assert direction_for("cost_rub") == "minimize"
+    assert direction_for("verdict_accuracy") == "maximize"

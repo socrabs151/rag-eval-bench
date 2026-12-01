@@ -39,16 +39,22 @@ class Store:
         self._questions = _read_jsonl(self.data_dir / "questions.jsonl", Question)
         self._evals = _read_json_list(self.data_dir / "evals.json", EvalDefinition)
         self._datasets = _read_json_list(self.data_dir / "datasets.json", DatasetRecord)
-        self._runs: dict[str, RunRecord] = {}
-        directories = [self.data_dir / "runs"]
-        if self.artifacts_dir is not None:
-            directories.append(self.artifacts_dir / "runs")
-        for directory in directories:
-            if not directory.is_dir():
-                continue
-            for path in sorted(directory.glob("*.json")):
-                record = RunRecord.model_validate_json(path.read_text(encoding="utf-8"))
-                self._runs[record.id] = record
+        self._runs: dict[str, RunRecord] | None = None
+
+    def _load_runs(self) -> dict[str, RunRecord]:
+        if self._runs is None:
+            runs: dict[str, RunRecord] = {}
+            directories = [self.data_dir / "runs"]
+            if self.artifacts_dir is not None:
+                directories.append(self.artifacts_dir / "runs")
+            for directory in directories:
+                if not directory.is_dir():
+                    continue
+                for path in sorted(directory.glob("*.json")):
+                    record = RunRecord.model_validate_json(path.read_text(encoding="utf-8"))
+                    runs[record.id] = record
+            self._runs = runs
+        return self._runs
 
     @property
     def corpus(self) -> list[CorpusDoc]:
@@ -67,10 +73,10 @@ class Store:
         return list(self._datasets)
 
     def runs(self) -> list[RunRecord]:
-        return sorted(self._runs.values(), key=lambda run: run.started_at, reverse=True)
+        return sorted(self._load_runs().values(), key=lambda run: run.started_at, reverse=True)
 
     def run(self, run_id: str) -> RunRecord | None:
-        return self._runs.get(run_id)
+        return self._load_runs().get(run_id)
 
     def dataset(self, dataset_id: str) -> DatasetRecord | None:
         return next((item for item in self._datasets if item.id == dataset_id), None)

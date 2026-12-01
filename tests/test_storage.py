@@ -27,3 +27,15 @@ def test_store_returns_none_for_unknown_ids() -> None:
     assert store.run("missing") is None
     assert store.dataset("missing") is None
     assert store.eval("missing") is None
+
+
+def test_store_loads_runs_lazily() -> None:
+    store = Store(ROOT / "data")
+    assert store._runs is None
+    assert len(store.runs()) == 3
+    assert store._runs is not None
+
+
+def test_run_records_without_a_schema_version_default_to_one() -> None:
+    store = Store(ROOT / "data")
+    assert all(run.schema_version == 1 for run in store.runs())

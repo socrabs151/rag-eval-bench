@@ -14,6 +14,18 @@ METRIC_DIRECTIONS = {
 }
 
 
+def direction_for(metric: str) -> str:
+    """Optimization direction of a metric key, including dynamic ``*_at_{k}`` names."""
+
+    if metric in METRIC_DIRECTIONS:
+        return METRIC_DIRECTIONS[metric]
+    if metric.startswith(("recall_at_", "mrr_at_")):
+        return "maximize"
+    if metric.endswith("_ms") or metric.startswith("cost"):
+        return "minimize"
+    return "maximize"
+
+
 def exact_match(prediction: str, reference: str) -> float:
     return 1.0 if tokenize(prediction) == tokenize(reference) else 0.0
 
@@ -34,9 +46,11 @@ def token_f1(prediction: str, reference: str) -> float:
 
 
 def recall_at_k(retrieved_ids: Sequence[str], gold_ids: Sequence[str], k: int) -> float:
-    if not gold_ids:
-        return 0.0
-    return 1.0 if set(retrieved_ids[:k]) & set(gold_ids) else 0.0
+    gold = set(gold_ids)
+    for doc_id in retrieved_ids[:k]:
+        if doc_id in gold:
+            return 1.0
+    return 0.0
 
 
 def reciprocal_rank(

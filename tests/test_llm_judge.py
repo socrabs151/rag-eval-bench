@@ -5,7 +5,12 @@ from collections.abc import Sequence
 import pytest
 
 from rag_eval_bench.chunking import Chunk
-from rag_eval_bench.evaluation.judge import JudgeError, LLMJudge
+from rag_eval_bench.evaluation.judge import (
+    CLAIM_RUBRIC_HASH,
+    RUBRIC_HASH,
+    JudgeError,
+    LLMJudge,
+)
 from rag_eval_bench.llm import Completion
 from rag_eval_bench.retrieval.base import RetrievedChunk
 
@@ -125,3 +130,8 @@ def test_claim_task_uses_the_verdict_rubric() -> None:
     system = client.calls[0]["messages"][0]["content"]
     assert "scientific claim" in system
     assert "verdict" in system.lower()
+
+
+def test_rubric_fingerprints_differ_between_tasks() -> None:
+    assert RUBRIC_HASH != CLAIM_RUBRIC_HASH
+    assert len(RUBRIC_HASH) == len(CLAIM_RUBRIC_HASH) == 12

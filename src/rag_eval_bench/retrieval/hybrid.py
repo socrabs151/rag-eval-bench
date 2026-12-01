@@ -20,7 +20,7 @@ def reciprocal_rank_fusion(
     return [RetrievedChunk(chunk=chunks[chunk_id], score=score) for chunk_id, score in ordered]
 
 
-class HybridRetriever:
+class HybridRetriever(Retriever):
     """Reciprocal rank fusion over several retrievers."""
 
     def __init__(
