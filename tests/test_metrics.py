@@ -31,6 +31,12 @@ def test_recall_at_k_respects_the_cut() -> None:
     assert recall_at_k(["a"], ["z"], 5) == 0.0
 
 
+def test_recall_at_k_counts_every_gold_document() -> None:
+    assert recall_at_k(["a"], ["a", "b"], 5) == 0.5
+    assert recall_at_k(["a", "b"], ["a", "b"], 5) == 1.0
+    assert recall_at_k(["a", "c"], ["a", "b"], 2) == 0.5
+
+
 def test_reciprocal_rank_counts_the_first_relevant_position() -> None:
     assert reciprocal_rank(["x", "gold"], ["gold"]) == 0.5
     assert reciprocal_rank(["gold", "x"], ["gold"]) == 1.0

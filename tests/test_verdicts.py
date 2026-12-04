@@ -9,7 +9,14 @@ import pytest
 
 from rag_eval_bench import datasets
 from rag_eval_bench.datasets import convert_scifact
-from rag_eval_bench.evaluation.verdicts import accuracy, confusion, normalize_label, parse_verdict
+from rag_eval_bench.evaluation.verdicts import (
+    accuracy,
+    class_f1,
+    confusion,
+    macro_f1,
+    normalize_label,
+    parse_verdict,
+)
 from rag_eval_bench.storage import Store
 
 FIXTURE = Path(__file__).parent / "fixtures" / "scifact_mini"
@@ -86,3 +93,19 @@ def test_confusion_and_accuracy() -> None:
     assert table["SUPPORT"]["SUPPORT"] == 1
     assert table["SUPPORT"]["NOINFO"] == 1
     assert accuracy(pairs) == pytest.approx(2 / 3)
+
+
+def test_macro_f1_averages_per_class_scores() -> None:
+    pairs = [
+        ("SUPPORT", "SUPPORT"),
+        ("SUPPORT", "SUPPORT"),
+        ("CONTRADICT", "CONTRADICT"),
+        ("NOINFO", "SUPPORT"),
+    ]
+
+    scores = class_f1(pairs)
+
+    assert scores["SUPPORT"] == pytest.approx(0.8)
+    assert scores["CONTRADICT"] == pytest.approx(1.0)
+    assert scores["NOINFO"] == 0.0
+    assert macro_f1(pairs) == pytest.approx(0.6)

@@ -34,9 +34,16 @@ def token_f1(prediction: str, reference: str) -> float:
 
 
 def recall_at_k(retrieved_ids: Sequence[str], gold_ids: Sequence[str], k: int) -> float:
+    """Classical recall@k: the share of gold documents found within the top-k.
+
+    With a single gold document per query this coincides with the binary
+    "at least one relevant hit" definition; with several gold documents it
+    stays a true recall instead of collapsing to 1.0 on any hit.
+    """
+
     if not gold_ids:
         return 0.0
-    return 1.0 if set(retrieved_ids[:k]) & set(gold_ids) else 0.0
+    return len(set(retrieved_ids[:k]) & set(gold_ids)) / len(gold_ids)
 
 
 def reciprocal_rank(
