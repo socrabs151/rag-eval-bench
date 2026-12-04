@@ -74,6 +74,7 @@ def run_config(
     k: int,
     candidates: int,
     dataset: str,
+    dense_model: str | None = None,
 ) -> tuple[dict[str, object], list[int]]:
     retriever = str(config["retriever"])
     reranker = config.get("reranker")
@@ -91,6 +92,7 @@ def run_config(
         k=k,
         reranker=reranker_name,
         candidates=candidates if reranker_name else 0,
+        dense_model=dense_model,
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         name=name,
@@ -270,6 +272,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("reports/scifact-ablation.md"))
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--candidates", type=int, default=20)
+    parser.add_argument("--dense-model", default=None)
     parser.add_argument("--chunk-size", type=int, default=400)
     parser.add_argument("--chunk-overlap", type=int, default=50)
     args = parser.parse_args(argv)
@@ -289,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
             k=args.k,
             candidates=args.candidates,
             dataset=args.dataset,
+            dense_model=args.dense_model,
         )
         print(f"  {row['label']}: {row['metrics']}", flush=True)
         rows.append(row)
