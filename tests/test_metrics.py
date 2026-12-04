@@ -35,3 +35,11 @@ def test_reciprocal_rank_counts_the_first_relevant_position() -> None:
     assert reciprocal_rank(["x", "gold"], ["gold"]) == 0.5
     assert reciprocal_rank(["gold", "x"], ["gold"]) == 1.0
     assert reciprocal_rank(["x"], ["gold"]) == 0.0
+
+
+def test_gold_recall_counts_the_share_of_gold_documents() -> None:
+    from rag_eval_bench.evaluation.metrics import gold_recall_at_k
+
+    assert gold_recall_at_k(["a", "b"], ["a", "b", "c"], 5) == pytest.approx(2 / 3)
+    assert gold_recall_at_k(["a"], ["a", "b"], 1) == pytest.approx(0.5)
+    assert gold_recall_at_k(["x"], ["a"], 5) == 0.0

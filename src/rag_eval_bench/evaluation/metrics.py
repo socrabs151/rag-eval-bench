@@ -8,6 +8,7 @@ from ..text import tokenize
 METRIC_DIRECTIONS = {
     "recall_at_5": "maximize",
     "mrr_at_5": "maximize",
+    "gold_recall_at_5": "maximize",
     "f1": "maximize",
     "faithfulness": "maximize",
     "latency_ms": "minimize",
@@ -37,6 +38,13 @@ def recall_at_k(retrieved_ids: Sequence[str], gold_ids: Sequence[str], k: int) -
     if not gold_ids:
         return 0.0
     return 1.0 if set(retrieved_ids[:k]) & set(gold_ids) else 0.0
+
+
+def gold_recall_at_k(retrieved_ids: Sequence[str], gold_ids: Sequence[str], k: int) -> float:
+    if not gold_ids:
+        return 0.0
+    found = set(retrieved_ids[:k]) & set(gold_ids)
+    return len(found) / len(set(gold_ids))
 
 
 def reciprocal_rank(

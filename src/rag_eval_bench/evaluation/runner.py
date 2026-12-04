@@ -25,7 +25,7 @@ from ..retrieval.hybrid import HybridRetriever
 from ..retrieval.rerank import RERANKER_MODELS, CrossEncoderReranker, Reranker
 from ..schemas import ExampleRecord, ExperimentConfig, RunRecord, SeriesPoint, StageRecord
 from ..storage import Store
-from .metrics import recall_at_k, reciprocal_rank, token_f1
+from .metrics import gold_recall_at_k, recall_at_k, reciprocal_rank, token_f1
 from .verdicts import parse_verdict
 
 
@@ -135,6 +135,7 @@ def run_experiment(
     f1_values: list[float] = []
     recall_values: list[float] = []
     rr_values: list[float] = []
+    gold_recall_values: list[float] = []
     latencies: list[int] = []
     retrieval_times: list[int] = []
     rerank_times: list[int] = []
@@ -190,11 +191,13 @@ def run_experiment(
         f1 = token_f1(generation.text, question.expected_answer) if scored else 0.0
         recall = recall_at_k(retrieved_ids, question.gold_doc_ids, k)
         rr = reciprocal_rank(retrieved_ids, question.gold_doc_ids, cut=k)
+        gold_recall = gold_recall_at_k(retrieved_ids, question.gold_doc_ids, k)
 
         if scored:
             f1_values.append(f1)
         recall_values.append(recall)
         rr_values.append(rr)
+        gold_recall_values.append(gold_recall)
         latencies.append(latency)
         retrieval_times.append(retrieval_ms)
         rerank_times.append(rerank_ms)
@@ -266,6 +269,7 @@ def run_experiment(
         ),
         metrics={
             f"recall_at_{k}": round(mean(recall_values), 3),
+            f"gold_recall_at_{k}": round(mean(gold_recall_values), 3),
             f"mrr_at_{k}": round(mean(rr_values), 3),
             **({"f1": round(mean(f1_values), 3)} if has_answers else {}),
             **(
