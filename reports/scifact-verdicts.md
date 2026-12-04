@@ -11,4 +11,12 @@
 | CONTRADICT | 2 | 45 | 17 |
 | NOINFO | 12 | 12 | 88 |
 
+Macro-F1: 0.72
+
+| Class | precision | recall | F1 |
+|---|---:|---:|---:|
+| SUPPORT | 0.857 | 0.677 | 0.757 |
+| CONTRADICT | 0.682 | 0.703 | 0.692 |
+| NOINFO | 0.647 | 0.786 | 0.71 |
+
 Unparsed answers are excluded from the matrix and counted above.

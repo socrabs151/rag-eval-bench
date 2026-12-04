@@ -25,6 +25,20 @@ def build(run: RunRecord) -> dict[str, object]:
     pairs = [(example.reference_label, example.verdict) for example in run.examples]
     labelled = [pair for pair in pairs if pair[0]]
     parsed = [(gold, predicted) for gold, predicted in labelled if predicted]
+    table = confusion(parsed)
+    per_class = {}
+    for label in VERDICTS:
+        tp = table[label][label]
+        fp = sum(table[other][label] for other in VERDICTS if other != label)
+        fn = sum(table[label][other] for other in VERDICTS if other != label)
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        per_class[label] = {
+            "precision": round(precision, 3),
+            "recall": round(recall, 3),
+            "f1": round(f1, 3),
+        }
     return {
         "run": run.id,
         "dataset": run.dataset,
@@ -32,7 +46,9 @@ def build(run: RunRecord) -> dict[str, object]:
         "labelled": len(labelled),
         "parsed": len(parsed),
         "accuracy": round(accuracy(parsed), 3),
-        "confusion": confusion(parsed),
+        "macro_f1": round(sum(item["f1"] for item in per_class.values()) / len(per_class), 3),
+        "per_class": per_class,
+        "confusion": table,
     }
 
 
@@ -53,6 +69,14 @@ def render(report: dict[str, object]) -> str:
     for gold in VERDICTS:
         cells = [str(table.get(gold, {}).get(predicted, 0)) for predicted in VERDICTS]
         lines.append(f"| {gold} | " + " | ".join(cells) + " |")
+    lines.append("")
+    lines.append(f"Macro-F1: {report['macro_f1']}")
+    lines.append("")
+    lines.append("| Class | precision | recall | F1 |")
+    lines.append("|---|---:|---:|---:|")
+    for label in VERDICTS:
+        item = report["per_class"][label]
+        lines.append(f"| {label} | {item['precision']} | {item['recall']} | {item['f1']} |")
     lines.append("")
     lines.append("Unparsed answers are excluded from the matrix and counted above.")
     return "\n".join(lines) + "\n"
