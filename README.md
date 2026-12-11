@@ -126,8 +126,8 @@ below is that report, regenerated as a whole; nothing is typed by hand.
 | Hybrid + cross-encoder | 0.763 | 0.632 |
 
 Setup: 300 judged claims, `k=5`, 20 reranker candidates, 400-character chunks with 50 overlap, the
-extractive generator. Latency is mean per query, the index build is excluded, and the totals are
-p50/p95 over examples; the machine is CPU-only, so wall-clock will differ elsewhere.
+extractive generator. The index build is excluded from the numbers; the machine is CPU-only, so
+wall-clock will differ elsewhere.
 
 Chunking moves BM25 as much as the retriever does: 400/50 gives 0.650, 800/100 gives 0.713, and
 at that size lexical search matches hybrid. The chunk-size sweep is in the report.
