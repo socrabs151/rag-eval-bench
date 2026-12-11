@@ -13,13 +13,14 @@
       },
       "retriever": "bm25",
       "reranker": null,
-      "run_id": "bm25-20261204-170952",
+      "run_id": "bm25-20261211-180310",
       "dataset": "scifact",
       "metrics": {
         "recall_at_5": 0.607,
+        "gold_recall_at_5": 0.583,
         "mrr_at_5": 0.491,
-        "retrieval_ms": 187.0,
-        "latency_ms": 187.0
+        "retrieval_ms": 203.0,
+        "latency_ms": 203.0
       },
       "chunk_size": 200,
       "chunk_overlap": 0,
@@ -627,9 +628,9 @@
         1.0,
         0.0
       ],
-      "index_s": 0.6,
-      "p50_ms": 180.0,
-      "p95_ms": 278,
+      "index_s": 0.5,
+      "p50_ms": 196.5,
+      "p95_ms": 308,
       "questions": 300
     },
     {
@@ -643,13 +644,14 @@
       },
       "retriever": "bm25",
       "reranker": null,
-      "run_id": "bm25-20261204-171052",
+      "run_id": "bm25-20261211-180414",
       "dataset": "scifact",
       "metrics": {
         "recall_at_5": 0.65,
+        "gold_recall_at_5": 0.629,
         "mrr_at_5": 0.545,
-        "retrieval_ms": 156.0,
-        "latency_ms": 156.0
+        "retrieval_ms": 167.0,
+        "latency_ms": 167.0
       },
       "chunk_size": 400,
       "chunk_overlap": 50,
@@ -1258,8 +1260,8 @@
         0.0
       ],
       "index_s": 0.5,
-      "p50_ms": 139.5,
-      "p95_ms": 250,
+      "p50_ms": 148.0,
+      "p95_ms": 275,
       "questions": 300
     },
     {
@@ -1273,13 +1275,14 @@
       },
       "retriever": "bm25",
       "reranker": null,
-      "run_id": "bm25-20261204-171139",
+      "run_id": "bm25-20261211-180505",
       "dataset": "scifact",
       "metrics": {
         "recall_at_5": 0.713,
+        "gold_recall_at_5": 0.69,
         "mrr_at_5": 0.578,
-        "retrieval_ms": 120.0,
-        "latency_ms": 120.0
+        "retrieval_ms": 115.0,
+        "latency_ms": 115.0
       },
       "chunk_size": 800,
       "chunk_overlap": 100,
@@ -1887,9 +1890,9 @@
         1.0,
         0.0
       ],
-      "index_s": 0.5,
-      "p50_ms": 108.0,
-      "p95_ms": 194,
+      "index_s": 0.7,
+      "p50_ms": 106.0,
+      "p95_ms": 190,
       "questions": 300
     },
     {
@@ -1903,13 +1906,14 @@
       },
       "retriever": "dense",
       "reranker": null,
-      "run_id": "dense-20261204-171216",
+      "run_id": "dense-20261211-180540",
       "dataset": "scifact",
       "metrics": {
         "recall_at_5": 0.747,
+        "gold_recall_at_5": 0.727,
         "mrr_at_5": 0.645,
-        "retrieval_ms": 680.0,
-        "latency_ms": 681.0
+        "retrieval_ms": 21.0,
+        "latency_ms": 21.0
       },
       "chunk_size": 400,
       "chunk_overlap": 50,
@@ -2517,9 +2521,9 @@
         1.0,
         0.5
       ],
-      "index_s": 1268.7,
-      "p50_ms": 636.0,
-      "p95_ms": 1122,
+      "index_s": 572.9,
+      "p50_ms": 20.5,
+      "p95_ms": 29,
       "questions": 300
     },
     {
@@ -2533,13 +2537,14 @@
       },
       "retriever": "hybrid",
       "reranker": null,
-      "run_id": "hybrid-20261204-173650",
+      "run_id": "hybrid-20261211-181520",
       "dataset": "scifact",
       "metrics": {
         "recall_at_5": 0.73,
+        "gold_recall_at_5": 0.708,
         "mrr_at_5": 0.63,
-        "retrieval_ms": 1197.0,
-        "latency_ms": 1197.0
+        "retrieval_ms": 222.0,
+        "latency_ms": 222.0
       },
       "chunk_size": 400,
       "chunk_overlap": 50,
@@ -3147,9 +3152,9 @@
         1.0,
         0.0
       ],
-      "index_s": 1.9,
-      "p50_ms": 1162.0,
-      "p95_ms": 1792,
+      "index_s": 0.6,
+      "p50_ms": 208.0,
+      "p95_ms": 393,
       "questions": 300
     },
     {
@@ -3163,14 +3168,15 @@
       },
       "retriever": "hybrid",
       "reranker": "ms-marco-mini",
-      "run_id": "hybrid-20261204-174255",
+      "run_id": "hybrid-20261211-181651",
       "dataset": "scifact",
       "metrics": {
         "recall_at_5": 0.763,
+        "gold_recall_at_5": 0.739,
         "mrr_at_5": 0.632,
-        "retrieval_ms": 408.0,
-        "rerank_ms": 418.0,
-        "latency_ms": 827.0
+        "retrieval_ms": 221.0,
+        "rerank_ms": 256.0,
+        "latency_ms": 478.0
       },
       "chunk_size": 400,
       "chunk_overlap": 50,
@@ -3778,9 +3784,9 @@
         1.0,
         0.333
       ],
-      "index_s": 1.7,
-      "p50_ms": 590.5,
-      "p95_ms": 2355,
+      "index_s": 0.7,
+      "p50_ms": 463.0,
+      "p95_ms": 654,
       "questions": 300
     }
   ],
