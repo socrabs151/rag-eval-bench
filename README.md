@@ -116,13 +116,14 @@ data is downloaded at run time and is not committed here.
 [`reports/scifact-ablation.md`](reports/scifact-ablation.md) together with a JSON copy. The table
 below is that report, regenerated as a whole; nothing is typed by hand.
 
-| Retrieval | Recall@5 | MRR@5 | retrieval, ms | rerank, ms | total p50, ms | total p95, ms |
-|---|---:|---:|---:|---:|---:|---:|
-| BM25 | 0.650 | 0.545 | 142 | — | 138 | 202 |
-| Dense (e5-small, query/passage prefixes) | 0.673 | 0.594 | 21 | — | 21 | 25 |
-| BM25, chunks 800/100 | 0.713 | 0.578 | 126 | — | 114 | 212 |
-| Hybrid (RRF) | 0.713 | 0.604 | 243 | — | 230 | 406 |
-| Hybrid + cross-encoder | 0.757 | 0.631 | 256 | 270 | 504 | 711 |
+| Retrieval | Recall@5 | MRR@5 |
+|---|---:|---:|
+| BM25, chunks 200/0 | 0.607 | 0.491 |
+| BM25, chunks 400/50 | 0.650 | 0.545 |
+| BM25, chunks 800/100 | 0.713 | 0.578 |
+| Dense (bge-small-en-v1.5) | 0.747 | 0.645 |
+| Hybrid (RRF) | 0.730 | 0.630 |
+| Hybrid + cross-encoder | 0.763 | 0.632 |
 
 Setup: 300 judged claims, `k=5`, 20 reranker candidates, 400-character chunks with 50 overlap, the
 extractive generator. Latency is mean per query, the index build is excluded, and the totals are
@@ -130,6 +131,9 @@ p50/p95 over examples; the machine is CPU-only, so wall-clock will differ elsewh
 
 Chunking moves BM25 as much as the retriever does: 400/50 gives 0.650, 800/100 gives 0.713, and
 at that size lexical search matches hybrid. The chunk-size sweep is in the report.
+
+Latency lives in the ablation report; the last run measured it with background load, so treat
+those timings as indicative and not as a benchmark.
 
 What the numbers say: with the E5 query: / passage: prefixes dense is now ahead of BM25
 (0.673 vs 0.650), hybrid RRF beats both first-stage retrievers, and the cross-encoder adds
