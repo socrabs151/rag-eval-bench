@@ -58,6 +58,8 @@ class ExampleRecord(Schema):
     checklist: float | None = None
     invalid_quotes: int | None = None
     absence_claims: int | None = None
+    generation_error: str | None = None
+    judge_error: str | None = None
     latency_ms: int
 
 
